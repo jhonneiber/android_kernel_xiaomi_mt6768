@@ -520,9 +520,9 @@ static int ff_ctl_acquire_wakelock(ff_context_t *ff_ctx, unsigned long arg)
 
     FF_LOGD("wake_lock_ms = %u", wake_lock_ms);
     if (wake_lock_ms == 0) {
-        __pm_stay_awake(&ff_ctx->wake_lock_ctl); }
+        __pm_stay_awake(ff_ctx->wake_lock_ctl); }
     else {
-        __pm_wakeup_event(&ff_ctx->wake_lock_ctl, wake_lock_ms); }
+        __pm_wakeup_event(ff_ctx->wake_lock_ctl, wake_lock_ms); }
 
     FF_LOGD("'%s' leave.", __func__);
     return 0;
@@ -531,7 +531,7 @@ static int ff_ctl_acquire_wakelock(ff_context_t *ff_ctx, unsigned long arg)
 static int ff_ctl_release_wakelock(ff_context_t *ff_ctx)
 {
     FF_LOGD("'%s' enter.", __func__);
-    __pm_relax(&ff_ctx->wake_lock_ctl);
+    __pm_relax(ff_ctx->wake_lock_ctl);
     FF_LOGD("'%s' leave.", __func__);
     return 0;
 }
@@ -919,7 +919,7 @@ static void ff_work_device_event(struct work_struct *ws)
     FF_LOGV("'%s' enter.", __func__);
 
     /* System should keep wakeup for 2 seconds at least. */
-    __pm_wakeup_event(&ff_ctx->wake_lock, jiffies_to_msecs(FF_WAKELOCK_TIMEOUT));
+    __pm_wakeup_event(ff_ctx->wake_lock, jiffies_to_msecs(FF_WAKELOCK_TIMEOUT));
 
     FF_LOGD("%s(irq = %d, ..) toggled.", __func__, ff_ctx->irq_num);
     if (ff_ctx->event_type == FF_EVENT_POLL) {
@@ -1414,8 +1414,8 @@ static int ff_probe(struct platform_device *pdev)
     init_waitqueue_head(&ff_ctx->wait_queue_head);
 
     /* Init the wake lock. */
-    wakeup_source_init(&ff_ctx->wake_lock, "ff_wake_lock");
-    wakeup_source_init(&ff_ctx->wake_lock_ctl, "ff_wake_lock_ctl");
+    ff_ctx->wake_lock = wakeup_source_register(NULL, "ff_wake_lock");
+    ff_ctx->wake_lock_ctl = wakeup_source_register(NULL, "ff_wake_lock_ctl");
 
     ret = ff_register_device(ff_ctx);
     if (ret < 0) {
@@ -1445,8 +1445,8 @@ static int ff_probe(struct platform_device *pdev)
     return 0;
 
 err_register_device:
-    wakeup_source_trash(&ff_ctx->wake_lock);
-    wakeup_source_trash(&ff_ctx->wake_lock_ctl);
+    wakeup_source_unregister(ff_ctx->wake_lock);
+    wakeup_source_unregister(ff_ctx->wake_lock_ctl);
 
     cancel_work_sync(&ff_ctx->event_work);
 
@@ -1468,8 +1468,8 @@ static void ff_unprobe(ff_context_t *ff_ctx)
         sysfs_remove_group(&ff_ctx->pdev->dev.kobj, &ff_attrs_group);
 
         /* De-init the wake lock. */
-        wakeup_source_trash(&ff_ctx->wake_lock);
-        wakeup_source_trash(&ff_ctx->wake_lock_ctl);
+        wakeup_source_unregister(ff_ctx->wake_lock);
+        wakeup_source_unregister(ff_ctx->wake_lock_ctl);
         cancel_work_sync(&ff_ctx->event_work);
 
         if (ff_ctx->b_screen_onoff_event) {
@@ -1495,8 +1495,8 @@ static int ff_remove(struct platform_device *pdev)
         sysfs_remove_group(&pdev->dev.kobj, &ff_attrs_group);
 
         /* De-init the wake lock. */
-        wakeup_source_trash(&ff_ctx->wake_lock);
-        wakeup_source_trash(&ff_ctx->wake_lock_ctl);
+        wakeup_source_unregister(ff_ctx->wake_lock);
+        wakeup_source_unregister(ff_ctx->wake_lock_ctl);
         cancel_work_sync(&ff_ctx->event_work);
 
         if (ff_ctx->b_screen_onoff_event) {
@@ -1535,7 +1535,7 @@ static int __init ff_driver_init(void)
 {
     int ret = 0;
     FF_LOGI("'%s' enter.", __func__);
-    if (FP_FT_9396 != get_fpsensor_type()) {
+    if (0) {
         FF_LOGE("Focaltech IC not matched! exit ff_driver_init\n!");
         ret = -EINVAL;
         return ret;

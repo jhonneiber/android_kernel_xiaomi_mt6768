@@ -107,8 +107,8 @@ typedef struct {
     struct work_struct event_work;
     wait_queue_head_t wait_queue_head;
 
-    struct wakeup_source wake_lock;
-    struct wakeup_source wake_lock_ctl;
+    struct wakeup_source *wake_lock;
+    struct wakeup_source *wake_lock_ctl;
 
 #if defined(CONFIG_FB)
     struct notifier_block fb_notif;
