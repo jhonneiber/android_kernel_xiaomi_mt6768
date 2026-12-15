@@ -1285,6 +1285,10 @@ struct LCM_DRIVER *lcm_driver_list[] = {
 	&nt36672c_fhdp_dsi_vdo_90hz_shenchao_6382_lcm_drv,
 #endif
 
+#if defined(ILI7807S_FHDP_DSI_VDO_TXD)
+	&ili7807s_fhdp_dsi_vdo_txd_lcm_drv,
+#endif
+
 #if defined(TD4320_FHDP_DSI_VDO_AUO_RT5081)
 	&td4320_fhdp_dsi_vdo_auo_rt5081_lcm_drv,
 #endif
