@@ -316,7 +316,7 @@ static void lcm_init_power(void)
 	LCM_LOGI("[ft8719] %s exit\n", __func__);
 }
 
-extern bool fts_gesture_flag;
+__weak bool fts_gesture_flag = false;
 
 static void lcm_suspend_power(void)
 {
@@ -538,7 +538,7 @@ static void lcm_setbacklight_cmdq(void *handle, unsigned int level)
 
 static void lcm_set_hw_info(void)
 {
-	hq_regiser_hw_info(HWID_LCM, "incell,vendor:xinli,IC:ft8719(focaltech)");
+	// hq_regiser_hw_info removed
 }
 
 struct LCM_DRIVER ft8719_fhdp_dsi_vdo_xinli_lcm_drv = {
