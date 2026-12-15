@@ -1044,7 +1044,7 @@ void charger_manager_set_prop_system_temp_level(int temp_level)
 
 	if (pinfo == NULL)
 		return ;
-	pcba_to_thermal = get_huaqin_pcba_config();
+	pcba_to_thermal = 0;
 #if defined(CONFIG_TARGET_PRODUCT_LANCELOT)
 	if (pcba_to_thermal == PCBA_J19_MP_CN)
 		is_cn = true;

@@ -702,7 +702,7 @@ static int primary_display_check_recovery_worker_kthread(void *data)
 	return 0;
 }
 
-extern int32_t nvt_update_firmware(char *firmware_name);
+__weak int32_t nvt_update_firmware(char *firmware_name) { return 0; }
 
 /* ESD RECOVERY */
 int primary_display_esd_recovery(void)
