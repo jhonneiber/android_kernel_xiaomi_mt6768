@@ -19,6 +19,12 @@ config MTK_FINGERPRINT_SELECT
 	default "GF3208"
 
 
+config FOCALTECH_FINGERPRINT
+	bool "FocalTech Fingerprint"
+	default n
+	help
+	  FocalTech side fingerprint driver (focaltech_fp).
+
 config FPC_FINGERPRINT
 	bool "FPC Fingerprint"
 	default y
