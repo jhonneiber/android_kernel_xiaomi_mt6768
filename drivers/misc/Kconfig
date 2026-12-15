@@ -545,4 +545,5 @@ source "drivers/misc/cardreader/Kconfig"
 source "drivers/misc/mediatek/Kconfig"
 source "drivers/misc/hqsysfs/Kconfig"
 
+source "drivers/misc/aw9610x/Kconfig"
 endmenu

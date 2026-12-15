@@ -567,3 +567,4 @@ ifneq (, $(filter y,$(CONFIG_SND_SOC_MT6358) $(CONFIG_SND_SOC_MT6366)))
   subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/include/mt-plat/$(MTK_PLATFORM)/include
   subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/accdet/mt6358
 endif
+obj-$(CONFIG_SND_SOC_AW87XXX)	+= aw87xxx/
