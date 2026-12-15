@@ -5,8 +5,8 @@ BUILD_MODULE := n
 ifeq ($(BUILD_PLATFORM),mtk)
 platform=ilitek_v3_mtk
 ccflags-y += -I$(srctree)/drivers/spi/mediatek/mt6797/
-ccflags-y += -I$(srctree)/drivers/input/touchscreen/ILITEK_V3/
-ccflags-y += -I$(srctree)/drivers/input/touchscreen/ILITEK_V3/firmware/
+ccflags-y += -I$(srctree)/drivers/input/touchscreen/ILITEK9882/
+ccflags-y += -I$(srctree)/drivers/input/touchscreen/ILITEK9882/firmware/
 ccflags-y += -I$(srctree)/drivers/misc/mediatek/include/mt-plat/
 ccflags-y += -I$(srctree)/drivers/misc/mediatek/include/mt-plat/$(MTK_PLATFORM)/include/
 endif

@@ -1368,4 +1368,9 @@ config TOUCHSCREEN_MTK_TOUCH
 
 	  To compile this dirver for used touch IC.
 
+
+config TOUCHSCREEN_MTK_ILITEK
+	bool "Ilitek V3 TDDI SPI touchscreen (ILITEK9882)"
+	default n
+
 endif
