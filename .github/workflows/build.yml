@@ -140,14 +140,47 @@ jobs:
           zip -r9 "$GITHUB_WORKSPACE/$ZIP_NAME" ./*
           echo "ZIP_NAME=$ZIP_NAME" >> $GITHUB_ENV
 
-      - name: Publish GitHub Release (ZIP only)
+      - name: Package flashable boot.img
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/boot_work /tmp/magisk_apk
+          gh release download -R topjohnwu/Magisk -p "*.apk" -O /tmp/magisk.apk
+          unzip -p /tmp/magisk.apk lib/x86_64/libmagiskboot.so > /tmp/boot_work/magiskboot
+          chmod +x /tmp/boot_work/magiskboot
+          gzip -d -c .github/boot_base.img.gz > /tmp/boot_work/boot.img
+          cd /tmp/boot_work
+          ./magiskboot unpack boot.img
+          cp "$GITHUB_WORKSPACE/out/arch/arm64/boot/Image" kernel
+          ./magiskboot repack boot.img
+          BOOT_NAME="BlazeCore-x6831-4.19.325-r${{ github.run_number }}-boot.img"
+          mv new-boot.img "$GITHUB_WORKSPACE/$BOOT_NAME"
+          echo "BOOT_NAME=$BOOT_NAME" >> $GITHUB_ENV
+
+      - name: Publish GitHub Release (ZIP + boot.img)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="blazecore-r${{ github.run_number }}"
-          gh release create "$TAG" "$ZIP_NAME" \
+          {
+            echo "## BlazeCore Kernel 4.19.325 — Infinix Hot 30 (X6831 / MT6768)"
+            echo ""
+            echo "### Recent Changes"
+            git log -n 8 --no-merges --pretty=format:"- %s (%h)" || echo "- Build r${{ github.run_number }}"
+            echo ""
+            echo ""
+            echo "### Features"
+            echo "- Linux 4.19.325 (-BlazeCore) compiled with CC_OPTIMIZE_FOR_SIZE"
+            echo "- AnyKernel3 ZIP (A/B boot-only) + ready-to-flash boot.img"
+            echo "- EROFS + ZSTD, EXT4/F2FS encryption, exFAT, NTFS, SquashFS"
+            echo "- TCP BBR default, SELinux permissive/enforcing toggle (setenforce 0/1)"
+            echo "- schedutil CPU + Mali Valhall r32p1 GPU + ported X6831 drivers"
+            echo ""
+            echo "**Telegram:** https://t.me/Jhonneiber18"
+          } > /tmp/release_notes.md
+          gh release create "$TAG" "$ZIP_NAME" "$BOOT_NAME" \
             --title "BlazeCore Kernel 4.19.325 (r${{ github.run_number }})" \
-            --notes "BlazeCore Kernel 4.19.325 for Infinix Hot 30 (x6831 / MT6768) by Jhonneiber."
+            --notes-file /tmp/release_notes.md
 
       - name: Upload build artifacts and logs
         if: always()
