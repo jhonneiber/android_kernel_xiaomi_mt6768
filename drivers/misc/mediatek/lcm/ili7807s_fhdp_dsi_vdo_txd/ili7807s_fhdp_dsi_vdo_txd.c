@@ -551,7 +551,7 @@ static void lcm_get_params(struct LCM_PARAMS *params)
 	params->dsi.dsc_params.bit_per_pixel = 128;
 	params->dsi.dsc_params.pic_height = FRAME_HEIGHT;
 	params->dsi.dsc_params.pic_width = FRAME_WIDTH;
-	params->dsi.dsc_params.slice_height = 20;
+	params->dsi.dsc_params.slice_height = 10;
 	params->dsi.dsc_params.slice_width = 540;
 	params->dsi.dsc_params.chunk_size = 540;
 	params->dsi.dsc_params.xmit_delay = 512;
@@ -559,7 +559,7 @@ static void lcm_get_params(struct LCM_PARAMS *params)
 	params->dsi.dsc_params.scale_value = 32;
 	params->dsi.dsc_params.increment_interval = 237;
 	params->dsi.dsc_params.decrement_interval = 12;
-	params->dsi.dsc_params.line_bpg_offset = 12;
+	params->dsi.dsc_params.line_bpg_offset = 7;
 	params->dsi.dsc_params.nfl_bpg_offset = 2731;
 	params->dsi.dsc_params.slice_bpg_offset = 2604;
 	params->dsi.dsc_params.initial_offset = 6144;
