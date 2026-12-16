@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       defconfig:
-        description: 'Defconfig a compilar (ej. x6831_defconfig o k69v1_64_k419_defconfig)'
+        description: 'Defconfig a compilar (ej. x6831_defconfig)'
         required: false
         default: 'x6831_defconfig'
   push:
@@ -16,6 +16,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout kernel source
@@ -89,6 +91,64 @@ jobs:
             2>&1 | tee out/compile.log
           ccache -s
 
+      - name: Package AnyKernel3 ZIP
+        run: |
+          git clone --depth 1 https://github.com/osm0sis/AnyKernel3 /tmp/ak3
+          rm -rf /tmp/ak3/.git /tmp/ak3/README.md /tmp/ak3/modules /tmp/ak3/ramdisk /tmp/ak3/patch
+          if [ -f out/arch/arm64/boot/Image.gz ]; then
+            cp out/arch/arm64/boot/Image.gz /tmp/ak3/Image.gz
+          else
+            cp out/arch/arm64/boot/Image /tmp/ak3/Image
+          fi
+          cat << 'AK3EOF' > /tmp/ak3/anykernel.sh
+          ### AnyKernel3 Ramdisk Mod Script
+          ## osm0sis @ xda-developers
+
+          properties() { '
+          kernel.string=BlazeCore Kernel 4.19.325 by Jhonneiber
+          do.devicecheck=1
+          do.modules=0
+          do.systemless=1
+          do.cleanup=1
+          do.cleanuponabort=0
+          device.name1=Infinix-X6831
+          device.name2=X6831
+          device.name3=NovaX
+          device.name4=hot30
+          device.name5=x6831
+          supported.versions=12 - 15
+          supported.patchlevels=
+          supported.vendorpatchlevels=
+          '; }
+
+          BLOCK=boot;
+          IS_SLOT_DEVICE=1;
+          RAMDISK_COMPRESSION=auto;
+          PATCH_VBMETA_FLAG=auto;
+
+          . tools/ak3-core.sh;
+
+          ui_print "--------------------------------------------";
+          ui_print "   BLAZECORE KERNEL 4.19.325 - X6831        ";
+          ui_print "              BY JHONNEIBER                 ";
+          ui_print "--------------------------------------------";
+          split_boot;
+          flash_boot;
+          AK3EOF
+          cd /tmp/ak3
+          ZIP_NAME="BlazeCore-x6831-4.19.325-r${{ github.run_number }}.zip"
+          zip -r9 "$GITHUB_WORKSPACE/$ZIP_NAME" ./*
+          echo "ZIP_NAME=$ZIP_NAME" >> $GITHUB_ENV
+
+      - name: Publish GitHub Release (ZIP only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="blazecore-r${{ github.run_number }}"
+          gh release create "$TAG" "$ZIP_NAME" \
+            --title "BlazeCore Kernel 4.19.325 (r${{ github.run_number }})" \
+            --notes "BlazeCore Kernel 4.19.325 for Infinix Hot 30 (x6831 / MT6768) by Jhonneiber."
+
       - name: Upload build artifacts and logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -99,5 +159,4 @@ jobs:
             out/.config
             out/arch/arm64/boot/Image
             out/arch/arm64/boot/Image.gz
-            out/arch/arm64/boot/Image.gz-dtb
           if-no-files-found: warn
