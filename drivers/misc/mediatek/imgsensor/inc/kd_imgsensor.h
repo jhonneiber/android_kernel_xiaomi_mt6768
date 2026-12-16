@@ -738,4 +738,20 @@ void KD_IMGSENSOR_PROFILE_I2C(char *tag, int trans_num);
 
 #define mDELAY(ms)     mdelay(ms)
 #define uDELAY(us)       udelay(us)
+
+#ifndef HI5021Q_ST_SENSOR_ID
+#define HI5021Q_ST_SENSOR_ID                    0x5021
+#endif
+#ifndef SENSOR_DRVNAME_HI5021Q_ST_MIPI_RAW
+#define SENSOR_DRVNAME_HI5021Q_ST_MIPI_RAW      "hi5021q_st_mipi_raw"
+#endif
+#ifndef GC08A3_SENSOR_ID
+#define GC08A3_SENSOR_ID                        0x08a3
+#endif
+#ifndef SENSOR_DRVNAME_GC08A3_MIPI_RAW
+#define SENSOR_DRVNAME_GC08A3_MIPI_RAW          "gc08a3_mipi_raw"
+#endif
+#ifndef SENSOR_DRVNAME_OV8856FF_MIPI_RAW
+#define SENSOR_DRVNAME_OV8856FF_MIPI_RAW        "ov8856ff_mipi_raw"
+#endif
 #endif              /* _KD_IMGSENSOR_H */
