@@ -23,7 +23,7 @@ jobs:
       - name: Checkout kernel source
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 20
 
       - name: Install build dependencies
         run: |
@@ -186,7 +186,7 @@ jobs:
             echo "- AnyKernel3 ZIP (A/B boot-only) + OrangeFox & TWRP boot.img"
             echo "- EROFS + ZSTD, EXT4/F2FS encryption, exFAT, NTFS, SquashFS"
             echo "- TCP BBR default, SELinux permissive/enforcing toggle (setenforce 0/1)"
-            echo "- schedutil CPU + Mali Valhall r32p1 GPU + ported X6831 drivers"
+            echo "- KernelSU-Next v3.4.0-legacy (root) + schedutil CPU + Mali Valhall r32p1 GPU + ported X6831 drivers"
             echo ""
             echo "**Telegram:** https://t.me/Jhonneiber18"
           } > /tmp/release_notes.md
