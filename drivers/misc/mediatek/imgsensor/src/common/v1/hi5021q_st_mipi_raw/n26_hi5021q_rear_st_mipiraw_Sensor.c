@@ -7168,7 +7168,7 @@ static void custom3_setting(void)
 #endif
 }
 
-#if 1 ///otp code
+#if 0 ///otp code
 static struct stCAM_CAL_DATAINFO_STRUCT n26_hi5021q_rear_st_eeprom_data ={
      .sensorID= HI5021Q_ST_SENSOR_ID,
      .deviceID = 0x01,
@@ -7202,6 +7202,7 @@ static kal_uint32 get_imgsensor_id(UINT32 *sensor_id)
      kal_uint8 i = 0;
      kal_uint8 retry = 2;
      kal_int32 size = 0;
+     (void)size;
 
      while (imgsensor_info.i2c_addr_table[i] != 0xff) {
          spin_lock(&imgsensor_drv_lock);
@@ -7211,11 +7212,13 @@ static kal_uint32 get_imgsensor_id(UINT32 *sensor_id)
              *sensor_id = return_sensor_id();
              if (*sensor_id == imgsensor_info.sensor_id) {
              LOG_INF("st i2c write id : 0x%x, sensor id: 0x%x\n",imgsensor.i2c_write_id, *sensor_id);
+#if 0
                   if((n26_hi5021q_rear_st_eeprom_data.sensorVendorid >> 24) != hi5021q_read_eeprom(0x0001)){
                *sensor_id = 0xFFFFFFFF;
                return ERROR_SENSOR_CONNECT_FAIL;
           }
-#if 1
+#endif
+#if 0
   //// add maincamera hi5021q otp code
              size = imgSensorReadEepromData(&n26_hi5021q_rear_st_eeprom_data,n26_hi5021q_rear_st_Checksum);
              if(size != n26_hi5021q_rear_st_eeprom_data.dataLength) {
