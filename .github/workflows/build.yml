@@ -116,7 +116,7 @@ jobs:
           device.name3=NovaX
           device.name4=hot30
           device.name5=x6831
-          supported.versions=12 - 15
+          supported.versions=12 - 18
           supported.patchlevels=
           supported.vendorpatchlevels=
           '; }
