@@ -50,3 +50,27 @@ Because Infinix did not release a plug-and-play kernel source for `x6831`, every
 
 Have logs (`dmesg` / `ramoops`), bug reports, or feedback?  
 Contact me directly on Telegram: **[https://t.me/Jhonneiber18](https://t.me/Jhonneiber18)**
+
+---
+
+## 🐞 How to Collect Debug Logs (For Testers)
+
+If you experience a **bootloop** or a **hardware bug** (Wi-Fi, Bluetooth, camera, fingerprint, charging, NFC, etc.), please package the logs into a single file and send it to **[https://t.me/Jhonneiber18](https://t.me/Jhonneiber18)**.
+
+### Case 1: Bootloop (From TWRP / OrangeFox Terminal or ADB)
+Do **not** fully power off the phone (RAM logs will be lost). Hold **Vol Up + Power** to reboot straight into Recovery, then run:
+```bash
+mkdir -p /tmp/bdebug
+mount -t pstore pstore /sys/fs/pstore 2>/dev/null
+cp -r /sys/fs/pstore/* /tmp/bdebug/ 2>/dev/null
+dmesg > /tmp/bdebug/recovery_dmesg.txt 2>/dev/null
+tar -czf /sdcard/BlazeCore_Bootloop_Logs.tar.gz -C /tmp/bdebug .
+```
+Send `/sdcard/BlazeCore_Bootloop_Logs.tar.gz` before restoring your `boot` backup.
+
+### Case 2: System Boots, But Something Fails (Termux with Root or `adb shell`)
+Run this one-liner with `su`:
+```bash
+su -c 'mkdir -p /data/local/tmp/bdebug && cp -r /sys/fs/pstore/* /data/local/tmp/bdebug/ 2>/dev/null; dmesg > /data/local/tmp/bdebug/dmesg.txt; { uname -a; cat /proc/version; getenforce; getprop ro.product.device; getprop ro.build.version.release; cat /proc/sys/net/ipv4/tcp_congestion_control; ls /sys/class/power_supply/; ls /sys/bus/i2c/devices/; ls /sys/bus/spi/devices/; } > /data/local/tmp/bdebug/sysinfo.txt 2>&1; tar -czf /sdcard/BlazeCore_Debug.tar.gz -C /data/local/tmp/bdebug . && rm -rf /data/local/tmp/bdebug'
+```
+Send `/sdcard/BlazeCore_Debug.tar.gz` to **[https://t.me/Jhonneiber18](https://t.me/Jhonneiber18)**.
