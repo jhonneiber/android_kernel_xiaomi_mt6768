@@ -145,8 +145,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/boot_work /tmp/magisk_apk
-          gh release download -R topjohnwu/Magisk -p "*.apk" -O /tmp/magisk.apk
-          unzip -p /tmp/magisk.apk lib/x86_64/libmagiskboot.so > /tmp/boot_work/magiskboot
+          gh release download -R topjohnwu/Magisk -p "Magisk-*.apk" -D /tmp/magisk_apk
+          unzip -p /tmp/magisk_apk/Magisk-*.apk lib/x86_64/libmagiskboot.so > /tmp/boot_work/magiskboot
           chmod +x /tmp/boot_work/magiskboot
           gzip -d -c .github/boot_base.img.gz > /tmp/boot_work/boot.img
           cd /tmp/boot_work
