@@ -1197,6 +1197,7 @@ struct LCM_DRIVER *lcm_driver_list[] = {
 #if defined(NT35521_HD_DSI_VDO_TRULY_NT50358)
 	&nt35521_hd_dsi_vdo_truly_nt50358_lcm_drv,
 #endif
+#endif
 
 #if defined(ILI9881H_HDP_DSI_VDO_ILITEK_RT5081_19_9)
 	&ili9881h_hdp_dsi_vdo_ilitek_rt5081_19_9_lcm_drv,
