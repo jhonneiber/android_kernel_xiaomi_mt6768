@@ -140,24 +140,36 @@ jobs:
           zip -r9 "$GITHUB_WORKSPACE/$ZIP_NAME" ./*
           echo "ZIP_NAME=$ZIP_NAME" >> $GITHUB_ENV
 
-      - name: Package flashable boot.img
+      - name: Package flashable boot.img (OrangeFox + TWRP)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p /tmp/boot_work /tmp/magisk_apk
+          mkdir -p /tmp/magisk_apk /tmp/boot_ofox /tmp/boot_twrp
           gh release download -R topjohnwu/Magisk -p "Magisk-*.apk" -D /tmp/magisk_apk
-          unzip -p /tmp/magisk_apk/Magisk-*.apk lib/x86_64/libmagiskboot.so > /tmp/boot_work/magiskboot
-          chmod +x /tmp/boot_work/magiskboot
-          gzip -d -c .github/boot_base.img.gz > /tmp/boot_work/boot.img
-          cd /tmp/boot_work
-          ./magiskboot unpack boot.img
-          cp "$GITHUB_WORKSPACE/out/arch/arm64/boot/Image" kernel
-          ./magiskboot repack boot.img
-          BOOT_NAME="BlazeCore-x6831-4.19.325-r${{ github.run_number }}-boot.img"
-          mv new-boot.img "$GITHUB_WORKSPACE/$BOOT_NAME"
-          echo "BOOT_NAME=$BOOT_NAME" >> $GITHUB_ENV
+          unzip -p /tmp/magisk_apk/Magisk-*.apk lib/x86_64/libmagiskboot.so > /tmp/magiskboot
+          chmod +x /tmp/magiskboot
 
-      - name: Publish GitHub Release (ZIP + boot.img)
+          # OrangeFox boot.img
+          gzip -d -c "$GITHUB_WORKSPACE/.github/boot_base.img.gz" > /tmp/boot_ofox/boot.img
+          cd /tmp/boot_ofox
+          /tmp/magiskboot unpack boot.img
+          cp "$GITHUB_WORKSPACE/out/arch/arm64/boot/Image" kernel
+          /tmp/magiskboot repack boot.img
+          OF_BOOT_NAME="BlazeCore-x6831-4.19.325-r${{ github.run_number }}-boot-OrangeFox.img"
+          mv new-boot.img "$GITHUB_WORKSPACE/$OF_BOOT_NAME"
+          echo "OF_BOOT_NAME=$OF_BOOT_NAME" >> $GITHUB_ENV
+
+          # TWRP boot.img
+          gzip -d -c "$GITHUB_WORKSPACE/.github/twrp_base.img.gz" > /tmp/boot_twrp/boot.img
+          cd /tmp/boot_twrp
+          /tmp/magiskboot unpack boot.img
+          cp "$GITHUB_WORKSPACE/out/arch/arm64/boot/Image" kernel
+          /tmp/magiskboot repack boot.img
+          TWRP_BOOT_NAME="BlazeCore-x6831-4.19.325-r${{ github.run_number }}-boot-TWRP.img"
+          mv new-boot.img "$GITHUB_WORKSPACE/$TWRP_BOOT_NAME"
+          echo "TWRP_BOOT_NAME=$TWRP_BOOT_NAME" >> $GITHUB_ENV
+
+      - name: Publish GitHub Release (ZIP + OrangeFox & TWRP boot.img)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -171,14 +183,14 @@ jobs:
             echo ""
             echo "### Features"
             echo "- Linux 4.19.325 (-BlazeCore) compiled with CC_OPTIMIZE_FOR_SIZE"
-            echo "- AnyKernel3 ZIP (A/B boot-only) + ready-to-flash boot.img"
+            echo "- AnyKernel3 ZIP (A/B boot-only) + OrangeFox & TWRP boot.img"
             echo "- EROFS + ZSTD, EXT4/F2FS encryption, exFAT, NTFS, SquashFS"
             echo "- TCP BBR default, SELinux permissive/enforcing toggle (setenforce 0/1)"
             echo "- schedutil CPU + Mali Valhall r32p1 GPU + ported X6831 drivers"
             echo ""
             echo "**Telegram:** https://t.me/Jhonneiber18"
           } > /tmp/release_notes.md
-          gh release create "$TAG" "$ZIP_NAME" "$BOOT_NAME" \
+          gh release create "$TAG" "$ZIP_NAME" "$OF_BOOT_NAME" "$TWRP_BOOT_NAME" \
             --title "BlazeCore Kernel 4.19.325 (r${{ github.run_number }})" \
             --notes-file /tmp/release_notes.md
 
