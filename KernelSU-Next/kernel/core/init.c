@@ -12,31 +12,29 @@
 #include "klog.h" // IWYU pragma: keep
 #include "manager/manager_observer.h"
 #include "manager/throne_tracker.h"
-#include "hook/syscall_event_bridge.h"
-#include "hook/syscall_hook_manager.h"
-#include "hook/lsm_hook.h"
+#include "hook/hook_manager.h"
 #include "runtime/ksud.h"
 #include "runtime/ksud_boot.h"
 #include "supercall/supercall.h"
 #include "ksu.h"
+#include "feature/sulog.h"
 #include "infra/file_wrapper.h"
 #include "selinux/selinux.h"
-#include "hook/syscall_hook.h"
-#include "feature/adb_root.h"
 #include "feature/selinux_hide.h"
-#include "feature/module_blacklist.h"
-#include "feature/shell_su_adb_only.h"
-#include "feature/sulog.h"
-#include "infra/symbol_resolver.h"
-#include "preinit/preinit.h"
+#include "feature/adb_root.h"
 
-#if defined(__x86_64__) && !defined(CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER)
-#include <asm/cpufeature.h>
-#include <linux/version.h>
-#ifndef X86_FEATURE_INDIRECT_SAFE
-#error "FATAL: Your kernel is missing the indirect syscall bypass patches!"
-#endif
-#endif
+extern void __init ksu_lsm_hook_init(void);
+extern int ksu_handle_execveat_sucompat(int *fd, struct filename **filename_ptr,
+					void *argv, void *envp, int *flags);
+extern int ksu_handle_execveat_ksud(int *fd, struct filename **filename_ptr,
+				    void *argv, void *envp, int *flags);
+int ksu_handle_execveat(int *fd, struct filename **filename_ptr, void *argv,
+			void *envp, int *flags)
+{
+	ksu_handle_execveat_ksud(fd, filename_ptr, argv, envp, flags);
+	return ksu_handle_execveat_sucompat(fd, filename_ptr, argv, envp,
+					    flags);
+}
 
 // workaround for A12-5.10 kernel
 // Some third-party kernel (e.g. linegaeOS) uses wrong toolchain, which supports
@@ -95,29 +93,6 @@ module_param_named(bundled, ksu_bundled, bool, 0);
 
 int __init kernelsu_init(void)
 {
-	int ret;
-
-#ifdef KSU_MANAGER_PACKAGE
-	pr_info("welcome to KernelSU version " __stringify(KERNEL_SU_VERSION) ", package name " KSU_MANAGER_PACKAGE "\n");
-#else
-	pr_info("welcome to KernelSU version " __stringify(KERNEL_SU_VERSION) "\n");
-#endif
-#if defined(__x86_64__) && !defined(CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER)
-    // If the kernel has the hardening patch, X86_FEATURE_INDIRECT_SAFE must be set
-    if (!boot_cpu_has(X86_FEATURE_INDIRECT_SAFE)) {
-        pr_alert("*************************************************************");
-        pr_alert("**     NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE    **");
-        pr_alert("**                                                         **");
-        pr_alert("**        X86_FEATURE_INDIRECT_SAFE is not enabled!        **");
-        pr_alert("**      KernelSU will abort initialization to prevent      **");
-        pr_alert("**                     kernel panic.                       **");
-        pr_alert("**                                                         **");
-        pr_alert("**     NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE    **");
-        pr_alert("*************************************************************");
-        return -ENOSYS;
-    }
-#endif
-
 #ifdef MODULE
 	ksu_late_loaded = (current->pid != 1);
 #else
@@ -133,39 +108,29 @@ int __init kernelsu_init(void)
 	pr_alert("**     NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE    **");
 	pr_alert("*************************************************************");
 #endif
+
 	if (allow_shell) {
 		pr_alert("shell is allowed at init!");
 	}
 
-	ksu_cred = prepare_creds();
-	if (!ksu_cred) {
-		pr_err("prepare cred failed!\n");
-		return -ENOSYS;
-	}
-
-	pr_info("initializing symbol resolver\n");
-	ksu_init_symbol_resolver();
-
-	ret = ksu_selinux_inode_init();
-	if (ret) {
-		put_cred(ksu_cred);
-		ksu_cred = NULL;
-		return ret;
-	}
-
-	ksu_syscall_hook_init();
-
-	// Block modules early, before vendor modules are loaded in second stage.
-	ksu_module_blacklist_init();
+    ksu_cred = prepare_creds();
+    if (!ksu_cred) {
+        pr_err("prepare cred failed!\n");
+        return -ENOSYS;
+    }
 
 	ksu_feature_init();
+
 	ksu_sulog_init();
+
 	ksu_adb_root_init();
+
 	ksu_lsm_hook_init();
+
 	ksu_selinux_hide_init();
-	ksu_shell_su_adb_only_init();
 
 	ksu_supercalls_init();
+
 	ksu_app_profile_init();
 
 	if (ksu_late_loaded) {
@@ -183,7 +148,6 @@ int __init kernelsu_init(void)
 		ksu_allowlist_init();
 		ksu_load_allow_list();
 
-		ksu_stop_ksud_execve_hook();
 		ksu_syscall_hook_manager_init();
 
 		ksu_throne_tracker_init();
@@ -192,8 +156,6 @@ int __init kernelsu_init(void)
 
 		ksu_boot_completed = true;
 		track_throne(false);
-
-		ksu_feature_apply_forced();
 
 		if (!getenforce()) {
 			pr_info("Permissive SELinux, enforcing\n");
@@ -208,8 +170,6 @@ int __init kernelsu_init(void)
 		ksu_throne_tracker_init();
 
 		ksu_ksud_init();
-
-		ksu_preinit_init();
 
 		ksu_file_wrapper_init();
 	}
@@ -229,10 +189,8 @@ void __exit kernelsu_exit(void)
 
 	ksu_supercalls_exit();
 
-	if (!ksu_late_loaded) {
+	if (!ksu_late_loaded)
 		ksu_ksud_exit();
-		ksu_preinit_exit();
-	}
 
 	// Wait for any in-flight RCU readers (e.g. handler traversing allow_list)
 	synchronize_rcu();
@@ -244,15 +202,17 @@ void __exit kernelsu_exit(void)
 
 	ksu_allowlist_exit();
 
-	ksu_shell_su_adb_only_exit();
 	ksu_selinux_hide_exit();
-	ksu_lsm_hook_exit();
-	ksu_adb_root_exit();
-	ksu_sulog_exit();
-	ksu_feature_exit();
-	ksu_module_blacklist_exit();
 
-	put_cred(ksu_cred);
+	ksu_sulog_exit();
+
+	ksu_adb_root_exit();
+
+	ksu_feature_exit();
+
+	if (ksu_cred) {
+		put_cred(ksu_cred);
+	}
 }
 
 #if NEED_OWN_STACKPROTECTOR
@@ -267,7 +227,6 @@ MODULE_AUTHOR("weishu");
 MODULE_DESCRIPTION("Android KernelSU");
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0)
 MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
-MODULE_IMPORT_NS("ANDROID_GKI_VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
 #elif LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0)
 MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
 #endif
