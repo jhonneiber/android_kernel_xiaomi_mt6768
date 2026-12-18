@@ -64,7 +64,6 @@
 static const struct of_device_id msm_match_table[] = {
 	{.compatible = "nxp,pn544"},
 	{.compatible = "nxp,pn553"},
-	{.compatible = "mediatek,nfc"},
 	{.compatible = "qcom,nq-nci"},
 	{}
 };

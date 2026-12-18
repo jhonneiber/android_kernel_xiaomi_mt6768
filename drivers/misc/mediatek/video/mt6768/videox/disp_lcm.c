@@ -1110,6 +1110,13 @@ struct disp_lcm_handle *disp_lcm_probe(char *plcm_name,
 					break;
 				}
 			}
+			if (!isLCMFound && _lcm_count() > 0 && (!plcm_name || plcm_name[0] == '\0')) {
+				lcm_drv = lcm_driver_list[0];
+				isLCMFound = true;
+				isLCMInited = true;
+				lcmindex = 0;
+				DISPMSG("Empty LCM name, fallback to %s\n", lcm_drv->name);
+			}
 			if (!isLCMFound) {
 				DISPERR(
 					"FATAL ERROR: can't found lcm driver:%s in linux kernel driver\n",
