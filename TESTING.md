@@ -171,3 +171,7 @@ fastboot reboot
 If you ever have to restore stock firmware using **SP Flash Tool**:
 - **NEVER flash `preloader`.** Uncheck `preloader` every time. Flashing `preloader` can lock BROM access and risk a hard brick.
 - Compatibility of BROM bypass tools can vary across regional variants; only use verified firmware matching your exact device variant.
+
+## Special Thanks
+
+- **[@Captain_JackTheSparrow](https://t.me/Captain_JackTheSparrow)** — Device testing, ramoops/bootloop logs, and feedback on Infinix Hot 30 (`X6831`)

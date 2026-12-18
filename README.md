@@ -78,3 +78,7 @@ Send `/sdcard/BlazeCore_Debug.tar.gz` to **[https://t.me/Jhonneiber18](https://t
 ## Testing & Log Collection
 
 See [TESTING.md](TESTING.md) for complete Termux/PC log collection commands (`pstore`, `expdb`, `last_kmsg`, `logcat`), testing checklist, bug report template, and BROM emergency recovery steps.
+
+## Credits & Testers
+
+- **[@Captain_JackTheSparrow](https://t.me/Captain_JackTheSparrow)** — Device testing, ramoops/bootloop logs, and feedback on Infinix Hot 30 (`X6831`)
