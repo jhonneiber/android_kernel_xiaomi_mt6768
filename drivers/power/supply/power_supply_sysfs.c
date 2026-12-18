@@ -164,7 +164,7 @@ static ssize_t power_supply_show_property(struct device *dev,
 	ssize_t ret;
 	struct power_supply *psy = dev_get_drvdata(dev);
 	enum power_supply_property psp = attr - power_supply_attrs;
-	union power_supply_propval value;
+	union power_supply_propval value = {0};
 
 	if (psp == POWER_SUPPLY_PROP_TYPE) {
 		value.intval = psy->desc->type;
@@ -284,7 +284,13 @@ static ssize_t power_supply_show_property(struct device *dev,
 		ret = sprintf(buf, "%lld\n", value.int64val);
 		break;
 	case POWER_SUPPLY_PROP_MODEL_NAME ... POWER_SUPPLY_PROP_SERIAL_NUMBER:
-		ret = sprintf(buf, "%s\n", IS_ERR_OR_NULL(value.strval) ? "" : value.strval);
+		if (!value.strval || (unsigned long)value.strval < 0xffffff8000000000UL) {
+			pr_warn("psy: %s bad strval=%p intval=%d\n",
+				attr->attr.name, value.strval, value.intval);
+			ret = sprintf(buf, "%d\n", value.intval);
+		} else {
+			ret = sprintf(buf, "%s\n", value.strval);
+		}
 		break;
 #ifdef CONFIG_TARGET_PRODUCT_SELENE
 	case POWER_SUPPLY_PROP_BATTERY_VENDOR:
