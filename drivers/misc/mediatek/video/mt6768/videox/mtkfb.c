@@ -2480,6 +2480,7 @@ int _mtkfb_internal_test(unsigned long va, unsigned int w, unsigned int h)
 struct tag_video_lfb {
 	u64 fb_base;
 	u32 islcmfound;
+	u32 lcm_status;
 	u32 fps;
 	u32 vram;
 	char lcmname[1];	/* this is the minimum size */
@@ -2684,6 +2685,7 @@ found:
 		(unsigned long)fb_base);
 	DISPCHECK("[DT][videolfb] vram       = 0x%x (%d)\n",
 		vramsize, vramsize);
+	pr_info("[DT][videolfb] fb=0x%lx vram=0x%x fps=%d lcm=%s\n", (unsigned long)fb_base, vramsize, lcd_fps, mtkfb_lcm_name);
 	DISPCHECK("[DT][videolfb] lcmname    = %s\n",
 		mtkfb_lcm_name);
 
