@@ -74,3 +74,7 @@ Run this one-liner with `su`:
 su -c 'mkdir -p /data/local/tmp/bdebug && cp -r /sys/fs/pstore/* /data/local/tmp/bdebug/ 2>/dev/null; dmesg > /data/local/tmp/bdebug/dmesg.txt; { uname -a; cat /proc/version; getenforce; getprop ro.product.device; getprop ro.build.version.release; cat /proc/sys/net/ipv4/tcp_congestion_control; ls /sys/class/power_supply/; ls /sys/bus/i2c/devices/; ls /sys/bus/spi/devices/; } > /data/local/tmp/bdebug/sysinfo.txt 2>&1; tar -czf /sdcard/BlazeCore_Debug.tar.gz -C /data/local/tmp/bdebug . && rm -rf /data/local/tmp/bdebug'
 ```
 Send `/sdcard/BlazeCore_Debug.tar.gz` to **[https://t.me/Jhonneiber18](https://t.me/Jhonneiber18)**.
+
+## Testing & Log Collection
+
+See [TESTING.md](TESTING.md) for complete Termux/PC log collection commands (`pstore`, `expdb`, `last_kmsg`, `logcat`), testing checklist, bug report template, and BROM emergency recovery steps.
