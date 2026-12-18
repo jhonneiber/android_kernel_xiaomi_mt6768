@@ -645,6 +645,7 @@ static int battery_get_property(struct power_supply *psy,
 		break;
 	case POWER_SUPPLY_PROP_CHARGE_TYPE:
 #ifndef CONFIG_TARGET_PRODUCT_SELENE
+		type = 0;
 		charger_dev_get_charger_type(primary_charger, &type);
 #else
 		type = get_charger_type();

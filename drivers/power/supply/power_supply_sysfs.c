@@ -185,29 +185,53 @@ static ssize_t power_supply_show_property(struct device *dev,
 
 	switch (psp) {
 	case POWER_SUPPLY_PROP_STATUS:
-		ret = sprintf(buf, "%s\n",
-			      power_supply_status_text[value.intval]);
+		if (value.intval < 0 || value.intval >= (int)ARRAY_SIZE(power_supply_status_text)) {
+			pr_warn("psy: %s invalid intval %d\n", attr->attr.name, value.intval);
+			ret = sprintf(buf, "Unknown\n");
+		} else {
+			ret = sprintf(buf, "%s\n", power_supply_status_text[value.intval]);
+		}
 		break;
 	case POWER_SUPPLY_PROP_CHARGE_TYPE:
-		ret = sprintf(buf, "%s\n",
-			      power_supply_charge_type_text[value.intval]);
+		if (value.intval < 0 || value.intval >= (int)ARRAY_SIZE(power_supply_charge_type_text)) {
+			pr_warn("psy: %s invalid intval %d\n", attr->attr.name, value.intval);
+			ret = sprintf(buf, "Unknown\n");
+		} else {
+			ret = sprintf(buf, "%s\n", power_supply_charge_type_text[value.intval]);
+		}
 		break;
 	case POWER_SUPPLY_PROP_HEALTH:
-		ret = sprintf(buf, "%s\n",
-			      power_supply_health_text[value.intval]);
+		if (value.intval < 0 || value.intval >= (int)ARRAY_SIZE(power_supply_health_text)) {
+			pr_warn("psy: %s invalid intval %d\n", attr->attr.name, value.intval);
+			ret = sprintf(buf, "Unknown\n");
+		} else {
+			ret = sprintf(buf, "%s\n", power_supply_health_text[value.intval]);
+		}
 		break;
 	case POWER_SUPPLY_PROP_TECHNOLOGY:
-		ret = sprintf(buf, "%s\n",
-			      power_supply_technology_text[value.intval]);
+		if (value.intval < 0 || value.intval >= (int)ARRAY_SIZE(power_supply_technology_text)) {
+			pr_warn("psy: %s invalid intval %d\n", attr->attr.name, value.intval);
+			ret = sprintf(buf, "Unknown\n");
+		} else {
+			ret = sprintf(buf, "%s\n", power_supply_technology_text[value.intval]);
+		}
 		break;
 	case POWER_SUPPLY_PROP_CAPACITY_LEVEL:
-		ret = sprintf(buf, "%s\n",
-			      power_supply_capacity_level_text[value.intval]);
+		if (value.intval < 0 || value.intval >= (int)ARRAY_SIZE(power_supply_capacity_level_text)) {
+			pr_warn("psy: %s invalid intval %d\n", attr->attr.name, value.intval);
+			ret = sprintf(buf, "Unknown\n");
+		} else {
+			ret = sprintf(buf, "%s\n", power_supply_capacity_level_text[value.intval]);
+		}
 		break;
 	case POWER_SUPPLY_PROP_TYPE:
 	case POWER_SUPPLY_PROP_REAL_TYPE:
-		ret = sprintf(buf, "%s\n",
-			      power_supply_type_text[value.intval]);
+		if (value.intval < 0 || value.intval >= (int)ARRAY_SIZE(power_supply_type_text)) {
+			pr_warn("psy: %s invalid intval %d\n", attr->attr.name, value.intval);
+			ret = sprintf(buf, "Unknown\n");
+		} else {
+			ret = sprintf(buf, "%s\n", power_supply_type_text[value.intval]);
+		}
 		break;
 	case POWER_SUPPLY_PROP_USB_TYPE:
 		ret = power_supply_show_usb_type(dev, psy->desc->usb_types,
@@ -215,37 +239,61 @@ static ssize_t power_supply_show_property(struct device *dev,
 						 &value, buf);
 		break;
 	case POWER_SUPPLY_PROP_SCOPE:
-		ret = sprintf(buf, "%s\n",
-			      power_supply_scope_text[value.intval]);
+		if (value.intval < 0 || value.intval >= (int)ARRAY_SIZE(power_supply_scope_text)) {
+			pr_warn("psy: %s invalid intval %d\n", attr->attr.name, value.intval);
+			ret = sprintf(buf, "Unknown\n");
+		} else {
+			ret = sprintf(buf, "%s\n", power_supply_scope_text[value.intval]);
+		}
 		break;
 	case POWER_SUPPLY_PROP_TYPEC_MODE:
-		ret = sprintf(buf, "%s\n",
-			      power_supply_usbc_text[value.intval]);
+		if (value.intval < 0 || value.intval >= (int)ARRAY_SIZE(power_supply_usbc_text)) {
+			pr_warn("psy: %s invalid intval %d\n", attr->attr.name, value.intval);
+			ret = sprintf(buf, "Unknown\n");
+		} else {
+			ret = sprintf(buf, "%s\n", power_supply_usbc_text[value.intval]);
+		}
 		break;
 	case POWER_SUPPLY_PROP_TYPEC_POWER_ROLE:
-		ret = sprintf(buf, "%s\n",
-			      power_supply_usbc_pr_text[value.intval]);
+		if (value.intval < 0 || value.intval >= (int)ARRAY_SIZE(power_supply_usbc_pr_text)) {
+			pr_warn("psy: %s invalid intval %d\n", attr->attr.name, value.intval);
+			ret = sprintf(buf, "Unknown\n");
+		} else {
+			ret = sprintf(buf, "%s\n", power_supply_usbc_pr_text[value.intval]);
+		}
 		break;
 	case POWER_SUPPLY_PROP_TYPEC_SRC_RP:
-		ret = sprintf(buf, "%s\n",
-			      power_supply_typec_src_rp_text[value.intval]);
+		if (value.intval < 0 || value.intval >= (int)ARRAY_SIZE(power_supply_typec_src_rp_text)) {
+			pr_warn("psy: %s invalid intval %d\n", attr->attr.name, value.intval);
+			ret = sprintf(buf, "Unknown\n");
+		} else {
+			ret = sprintf(buf, "%s\n", power_supply_typec_src_rp_text[value.intval]);
+		}
 		break;
 	case POWER_SUPPLY_PROP_DIE_HEALTH:
 	case POWER_SUPPLY_PROP_SKIN_HEALTH:
 	case POWER_SUPPLY_PROP_CONNECTOR_HEALTH:
-		ret = sprintf(buf, "%s\n",
-			      power_supply_health_text[value.intval]);
+		if (value.intval < 0 || value.intval >= (int)ARRAY_SIZE(power_supply_health_text)) {
+			pr_warn("psy: %s invalid intval %d\n", attr->attr.name, value.intval);
+			ret = sprintf(buf, "Unknown\n");
+		} else {
+			ret = sprintf(buf, "%s\n", power_supply_health_text[value.intval]);
+		}
 		break;
 	case POWER_SUPPLY_PROP_CHARGE_COUNTER_EXT:
 		ret = sprintf(buf, "%lld\n", value.int64val);
 		break;
 	case POWER_SUPPLY_PROP_MODEL_NAME ... POWER_SUPPLY_PROP_SERIAL_NUMBER:
-		ret = sprintf(buf, "%s\n", value.strval);
+		ret = sprintf(buf, "%s\n", IS_ERR_OR_NULL(value.strval) ? "" : value.strval);
 		break;
 #ifdef CONFIG_TARGET_PRODUCT_SELENE
 	case POWER_SUPPLY_PROP_BATTERY_VENDOR:
-		ret = sprintf(buf, "%s\n",
-				   power_supply_battery_vendor_text[value.intval]);
+		if (value.intval < 0 || value.intval >= (int)ARRAY_SIZE(power_supply_battery_vendor_text)) {
+			pr_warn("psy: %s invalid intval %d\n", attr->attr.name, value.intval);
+			ret = sprintf(buf, "Unknown\n");
+		} else {
+			ret = sprintf(buf, "%s\n", power_supply_battery_vendor_text[value.intval]);
+		}
 		break;
 #endif
 	default:
