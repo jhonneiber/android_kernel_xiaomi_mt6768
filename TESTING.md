@@ -175,3 +175,7 @@ If you ever have to restore stock firmware using **SP Flash Tool**:
 ## Special Thanks
 
 - **[@Captain_JackTheSparrow](https://t.me/Captain_JackTheSparrow)** — Device testing, ramoops/bootloop logs, and feedback on Infinix Hot 30 (`X6831`)
+
+## Credits
+
+- **X6831 testing, video & logs (`r43` / `r45` / `expdb.img`):** [@Sorcerer-0](https://github.com/Sorcerer-0)

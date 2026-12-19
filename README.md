@@ -82,3 +82,5 @@ See [TESTING.md](TESTING.md) for complete Termux/PC log collection commands (`ps
 ## Credits & Testers
 
 - **[@Captain_JackTheSparrow](https://t.me/Captain_JackTheSparrow)** — Device testing, ramoops/bootloop logs, and feedback on Infinix Hot 30 (`X6831`)
+
+- **X6831 testing, video & logs (`r43` / `r45` / `expdb.img`):** [@Sorcerer-0](https://github.com/Sorcerer-0)
