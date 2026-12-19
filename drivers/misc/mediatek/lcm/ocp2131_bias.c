@@ -20,6 +20,8 @@ struct ocp2131 {
 	struct mutex i2c_rw_lock;
 };
 
+static struct ocp2131 *g_ocp2131;
+
 /*
  * static int __ocp2131_read_reg(struct ocp2131 *ocp, u8 reg, u8 *data)
  * {
@@ -80,6 +82,20 @@ static int ocp2131_write_reg(struct ocp2131 *ocp, u8 reg, u8 data)
  *
  * }*/
 
+int ocp2131_bias_set_voltage(void)
+{
+	int ret;
+
+	if (!g_ocp2131)
+		return -ENODEV;
+
+	ret = ocp2131_write_reg(g_ocp2131, OCP2131_Positive_Output, OCP2131_Set_voltage);
+	ret |= ocp2131_write_reg(g_ocp2131, OCP2131_Negative_Output, OCP2131_Set_voltage);
+	pr_info("[ocp2138_bias] set VSP/VSN=0x%02x ret=%d\n", OCP2131_Set_voltage, ret);
+	return ret;
+}
+EXPORT_SYMBOL(ocp2131_bias_set_voltage);
+
 static int ocp2131_bias_probe(struct i2c_client *client, const struct i2c_device_id *id)
 {
 	struct ocp2131 *ocp;
@@ -95,15 +111,19 @@ static int ocp2131_bias_probe(struct i2c_client *client, const struct i2c_device
 
 	mutex_init(&ocp->i2c_rw_lock);
 
+	g_ocp2131 = ocp;
 	ocp2131_write_reg(ocp, OCP2131_Positive_Output, OCP2131_Set_voltage);
 	ocp2131_write_reg(ocp, OCP2131_Negative_Output, OCP2131_Set_voltage);
-	ocp2131_write_reg(ocp, OCP2131_Mtp_Reg, OCP2131_Mtp_save);
+	if (!of_device_is_compatible(client->dev.of_node, "ocp2138"))
+		ocp2131_write_reg(ocp, OCP2131_Mtp_Reg, OCP2131_Mtp_save);
 	return 0;
 }
 
 static int ocp2131_bias_remove(struct i2c_client *client)
 {
 	struct ocp2131 *ocp = i2c_get_clientdata(client);
+	if (g_ocp2131 == ocp)
+		g_ocp2131 = NULL;
 	mutex_destroy(&ocp->i2c_rw_lock);
 
 	printk("Enter ocp2131_bias_remove\n");
@@ -115,10 +135,12 @@ static int ocp2131_bias_remove(struct i2c_client *client)
  * *****************************************************************************/
 static const struct i2c_device_id ocp2131_bias_id[] = {
 	{"ocp2131_bias", 0},
+	{"ocp2138", 0},
 	{}
 };
 static const struct of_device_id ocp2131_bias_match_table[] = {
 	{.compatible = "mediatek,lcd_bias"},
+	{.compatible = "ocp2138"},
 	{},
 };
 
