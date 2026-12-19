@@ -540,6 +540,7 @@ static void lcm_get_params(struct LCM_PARAMS *params)
 	params->dsi.bdg_dsc_enable = 1;
 #endif
 	params->dsi.dsc_enable = 1;
+	params->dsi.word_count = FRAME_WIDTH * 3;
 	params->dsi.dsc_params.ver = 17;
 	params->dsi.dsc_params.slice_mode = 1;
 	params->dsi.dsc_params.rgb_swap = 0;

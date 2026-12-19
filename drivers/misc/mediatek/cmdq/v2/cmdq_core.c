@@ -6112,8 +6112,10 @@ static void cmdq_core_dump_error_buffer(const struct TaskStruct *pTask,
 			if (cmd_buffer->pVABase && dump_size > 0)
 				print_hex_dump(KERN_ERR, "", DUMP_PREFIX_OFFSET, 16, 4,
 					cmd_buffer->pVABase, dump_size, true);
+#if 0
 			cmdq_core_save_hex_first_dump("", 16, 4,
 				cmd_buffer->pVABase, dump_size);
+#endif
 
 			if (dump)
 				break;
@@ -6133,8 +6135,10 @@ static void cmdq_core_dump_error_buffer(const struct TaskStruct *pTask,
 			if (cmd_buffer->pVABase && cmd_size > 0)
 				print_hex_dump(KERN_ERR, "", DUMP_PREFIX_OFFSET, 16, 4,
 					cmd_buffer->pVABase, (cmd_size), true);
+#if 0
 			cmdq_core_save_hex_first_dump("", 16, 4,
 				cmd_buffer->pVABase, (cmd_size));
+#endif
 		}
 	}
 }
