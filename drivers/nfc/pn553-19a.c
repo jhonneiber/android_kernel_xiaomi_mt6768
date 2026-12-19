@@ -1381,11 +1381,14 @@ err_char_dev_register:
 //err_ese_gpio:
 	/* optional gpio, not sure was configured in probe */
 err_firm_gpio:
-	gpio_free(platform_data->firm_gpio);
+	if (gpio_is_valid(platform_data->firm_gpio))
+		gpio_free(platform_data->firm_gpio);
 err_irq_gpio:
-	gpio_free(platform_data->irq_gpio);
+	if (gpio_is_valid(platform_data->irq_gpio))
+		gpio_free(platform_data->irq_gpio);
 err_en_gpio:
-	gpio_free(platform_data->en_gpio);
+	if (gpio_is_valid(platform_data->en_gpio))
+		gpio_free(platform_data->en_gpio);
 err_mem:
 	kfree(nqx_dev->kbuf);
 err_free_dev:
@@ -1426,9 +1429,12 @@ static int nqx_remove(struct i2c_client *client)
 //	gpio_free(nqx_dev->clkreq_gpio);
 	/* optional gpio, not sure was configured in probe */
 
-	gpio_free(nqx_dev->firm_gpio);
-	gpio_free(nqx_dev->irq_gpio);
-	gpio_free(nqx_dev->en_gpio);
+	if (gpio_is_valid(nqx_dev->firm_gpio))
+		gpio_free(nqx_dev->firm_gpio);
+	if (gpio_is_valid(nqx_dev->irq_gpio))
+		gpio_free(nqx_dev->irq_gpio);
+	if (gpio_is_valid(nqx_dev->en_gpio))
+		gpio_free(nqx_dev->en_gpio);
 	kfree(nqx_dev->kbuf);
 	if (client->dev.of_node)
 		devm_kfree(&client->dev, nqx_dev->pdata);

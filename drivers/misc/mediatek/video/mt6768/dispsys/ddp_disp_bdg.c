@@ -90,7 +90,7 @@ struct lcm_setting_table {
 
 /* Huaqin modify for K19S-31 by jiangyue at 2022/01/14 start */
 int mtk_mm_clk = 270;
-int mtk_rxtx_ratio = 225;
+int mtk_rxtx_ratio = 226;
 extern char *saved_command_line;
 int mtk_panel_compare(void)
 {
@@ -104,7 +104,7 @@ int mtk_panel_compare(void)
 		mtk_rxtx_ratio = 232;
 	} else {
 		mtk_mm_clk = 270;
-		mtk_rxtx_ratio = 225;
+		mtk_rxtx_ratio = 226;
 	}
 
 	if (saved_command_line)

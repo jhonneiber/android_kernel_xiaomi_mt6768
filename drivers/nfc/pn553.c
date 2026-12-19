@@ -1701,14 +1701,18 @@ err_mutex:
 	mutex_destroy(&g_pn544_dev->p61_state_mutex);
 err_exit:
 	if (g_pn544_dev && g_pn544_dev->firm_gpio)
-		gpio_free(platform_data->firm_gpio);
+		if (gpio_is_valid(platform_data->firm_gpio))
+			gpio_free(platform_data->firm_gpio);
 err_firm:
-	gpio_free(platform_data->ven_gpio);
+	if (gpio_is_valid(platform_data->ven_gpio))
+		gpio_free(platform_data->ven_gpio);
 err_ven:
-	gpio_free(platform_data->irq_gpio);
+	if (gpio_is_valid(platform_data->irq_gpio))
+		gpio_free(platform_data->irq_gpio);
 #ifdef ISO_RST
 err_iso_rst:
-	gpio_free(platform_data->iso_rst_gpio);
+	if (gpio_is_valid(platform_data->iso_rst_gpio))
+		gpio_free(platform_data->iso_rst_gpio);
 #endif
 	kfree(g_pn544_dev);
 	pr_info("%s : probe to return ret is %d\n", __func__, ret);
@@ -1735,17 +1739,21 @@ static int pn544_remove(struct i2c_client *client)
 	destroy_workqueue(pn544_dev->pSecureTimerCbWq);
 	mutex_destroy(&pn544_dev->read_mutex);
 	mutex_destroy(&pn544_dev->p61_state_mutex);
-	gpio_free(pn544_dev->irq_gpio);
-	gpio_free(pn544_dev->ven_gpio);
+	if (gpio_is_valid(pn544_dev->irq_gpio))
+		gpio_free(pn544_dev->irq_gpio);
+	if (gpio_is_valid(pn544_dev->ven_gpio))
+		gpio_free(pn544_dev->ven_gpio);
 #ifdef ISO_RST
-	gpio_free(pn544_dev->iso_rst_gpio);
+	if (gpio_is_valid(pn544_dev->iso_rst_gpio))
+		gpio_free(pn544_dev->iso_rst_gpio);
 #endif
 	pn544_dev->p61_current_state = P61_STATE_INVALID;
 	pn544_dev->nfc_ven_enabled = false;
 	pn544_dev->spi_ven_enabled = false;
 
 	if (pn544_dev->firm_gpio)
-		gpio_free(pn544_dev->firm_gpio);
+		if (gpio_is_valid(pn544_dev->firm_gpio))
+			gpio_free(pn544_dev->firm_gpio);
 	kfree(pn544_dev);
 
 err:

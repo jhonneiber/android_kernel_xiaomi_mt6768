@@ -6109,8 +6109,9 @@ static void cmdq_core_dump_error_buffer(const struct TaskStruct *pTask,
 				dump_size = cmd_size;
 			}
 
-			print_hex_dump(KERN_ERR, "", DUMP_PREFIX_ADDRESS, 16, 4,
-				cmd_buffer->pVABase, dump_size, true);
+			if (cmd_buffer->pVABase && dump_size > 0)
+				print_hex_dump(KERN_ERR, "", DUMP_PREFIX_OFFSET, 16, 4,
+					cmd_buffer->pVABase, dump_size, true);
 			cmdq_core_save_hex_first_dump("", 16, 4,
 				cmd_buffer->pVABase, dump_size);
 
@@ -6129,8 +6130,9 @@ static void cmdq_core_dump_error_buffer(const struct TaskStruct *pTask,
 					pTask->buf_available_size;
 			else
 				cmd_size = CMDQ_CMD_BUFFER_SIZE;
-			print_hex_dump(KERN_ERR, "", DUMP_PREFIX_ADDRESS, 16, 4,
-				cmd_buffer->pVABase, (cmd_size), true);
+			if (cmd_buffer->pVABase && cmd_size > 0)
+				print_hex_dump(KERN_ERR, "", DUMP_PREFIX_OFFSET, 16, 4,
+					cmd_buffer->pVABase, (cmd_size), true);
 			cmdq_core_save_hex_first_dump("", 16, 4,
 				cmd_buffer->pVABase, (cmd_size));
 		}
@@ -9957,7 +9959,9 @@ void cmdq_core_save_hex_first_dump(const char *prefix_str,
 	int logLen;
 	char *pBuffer;
 
-	if (gCmdqFirstError.flag == false)
+	if (gCmdqFirstError.flag == false || !buf ||
+		!gCmdqFirstError.cmdqString ||
+		gCmdqFirstError.cmdqMaxSize <= 0)
 		return;
 
 	if (rowsize != 16 && rowsize != 32)
@@ -9983,6 +9987,7 @@ void cmdq_core_save_hex_first_dump(const char *prefix_str,
 		if (gCmdqFirstError.cmdqMaxSize <= 0) {
 			gCmdqFirstError.flag = false;
 			CMDQ_ERR("Error0 dump saving buffer is full\n");
+			break;
 		}
 	}
 #endif
