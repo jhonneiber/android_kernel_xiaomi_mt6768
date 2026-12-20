@@ -31,7 +31,9 @@ static const char *this_state_name[DTS_GPIO_STATE_MAX] = {
 	"lcd_bias_enn0_gpio",
 	"lcd_bias_enn1_gpio",
 	"lcd_bias_enp0_gpio",
-	"lcd_bias_enp1_gpio"
+	"lcd_bias_enp1_gpio",
+	"lcd_disp_pwm0_gpio",
+	"lcd_disp_pwm1_gpio"
 };
 
 /* pinctrl implementation */

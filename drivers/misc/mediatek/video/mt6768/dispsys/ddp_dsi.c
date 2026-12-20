@@ -5068,12 +5068,14 @@ long lcd_enp_bias_setting(unsigned int value)
 		mdelay(2);
 		ret |= disp_dts_gpio_select_state(DTS_GPIO_STATE_LCD_BIAS_ENN1);
 		mdelay(2);
+		ret |= disp_dts_gpio_select_state(DTS_GPIO_STATE_LCD_DISP_PWM1);
 	} else {
 		ret = disp_dts_gpio_select_state(DTS_GPIO_STATE_LCD_BIAS_ENN0);
 		mdelay(2);
+		ret |= disp_dts_gpio_select_state(DTS_GPIO_STATE_LCD_DISP_PWM0);
 		ret |= disp_dts_gpio_select_state(DTS_GPIO_STATE_LCD_BIAS_ENP0);
 	}
-	pr_info("[ocp2138_bias] ENP/ENN %s ret=%ld\n", value ? "ON" : "OFF", ret);
+	pr_info("[ocp2138_bias] ENP/ENN/PWM_GPIO %s ret=%ld\n", value ? "ON" : "OFF", ret);
 	return ret;
 }
 EXPORT_SYMBOL(lcd_enp_bias_setting);
