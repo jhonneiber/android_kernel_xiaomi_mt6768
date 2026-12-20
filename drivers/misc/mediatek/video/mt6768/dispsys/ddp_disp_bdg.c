@@ -268,6 +268,7 @@ int bdg_is_bdg_connected(void)
 		spislv_init();
 		spislv_switch_speed_hz(SPI_TX_LOW_SPEED_HZ, SPI_RX_LOW_SPEED_HZ);
 		ret = mtk_spi_read(0x0);
+		pr_info("[bdg_diag] mtk_spi_read(0x0)=0x%x\n", ret);
 
 		if (ret == 0)
 			mt6382_connected = -1;
