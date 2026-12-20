@@ -1820,6 +1820,17 @@ int bdg_tx_start(enum DISP_BDG_ENUM module, void *cmdq)
 			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_START),
 			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_INTSTA),
 			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_STATE_DBG7));
+	if (cmdq == NULL)
+		pr_info("[bdg_diag] phy=%08x/%08x/%08x/%08x size=0x%x vact=%u hsa=%u hbp=%u hfp=%u\n",
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_TIMECON0),
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_TIMECON1),
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_TIMECON2),
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_TIMECON3),
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_SIZE_CON),
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_VACT_NL),
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_HSA_WC),
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_HBP_WC),
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_HFP_WC));
 
 	return 0;
 }
