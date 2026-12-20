@@ -129,9 +129,11 @@ int display_bias_regulator_init(void)
 EXPORT_SYMBOL(display_bias_regulator_init);
 
 extern int ocp2131_bias_set_voltage(void);
+extern long lcd_enp_bias_setting(unsigned int value);
 
 int display_bias_enable(void)
 {
+	lcd_enp_bias_setting(1);
 	return ocp2131_bias_set_voltage();
 }
 EXPORT_SYMBOL(display_bias_enable);
@@ -144,7 +146,7 @@ EXPORT_SYMBOL(disp_late_bias_enable);
 
 int display_bias_disable(void)
 {
-	return 0;
+	return (int)lcd_enp_bias_setting(0);
 }
 EXPORT_SYMBOL(display_bias_disable);
 #endif

@@ -5063,8 +5063,20 @@ long lcd_enp_bias_setting(unsigned int value)
 {
 	long ret = 0;
 
+	if (value) {
+		ret = disp_dts_gpio_select_state(DTS_GPIO_STATE_LCD_BIAS_ENP1);
+		mdelay(2);
+		ret |= disp_dts_gpio_select_state(DTS_GPIO_STATE_LCD_BIAS_ENN1);
+		mdelay(2);
+	} else {
+		ret = disp_dts_gpio_select_state(DTS_GPIO_STATE_LCD_BIAS_ENN0);
+		mdelay(2);
+		ret |= disp_dts_gpio_select_state(DTS_GPIO_STATE_LCD_BIAS_ENP0);
+	}
+	pr_info("[ocp2138_bias] ENP/ENN %s ret=%ld\n", value ? "ON" : "OFF", ret);
 	return ret;
 }
+EXPORT_SYMBOL(lcd_enp_bias_setting);
 
 int ddp_dsi_set_lcm_utils(enum DISP_MODULE_ENUM module,
 	struct LCM_DRIVER *lcm_drv)
