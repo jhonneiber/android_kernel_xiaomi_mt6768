@@ -1776,6 +1776,9 @@ int bdg_tx_bist_pattern(enum DISP_BDG_ENUM module,
 			DSI_OUTREGBIT(cmdq, struct DSI_TX_SELF_PAT_CON0_REG,
 					TX_REG[i]->DSI_TX_SELF_PAT_CON0,
 					SELF_PAT_PRE_MODE, 1);
+			DSI_OUTREGBIT(cmdq, struct DSI_TX_SELF_PAT_CON0_REG,
+					TX_REG[i]->DSI_TX_SELF_PAT_CON0,
+					SELF_PAT_POST_MODE, 1);
 			pr_info("[bdg_diag] id=0x%x pat0=0x%x start=0x%x\n",
 				mtk_spi_read(0x0),
 				mtk_spi_read((unsigned long)&TX_REG[i]->DSI_TX_SELF_PAT_CON0),
@@ -1784,6 +1787,9 @@ int bdg_tx_bist_pattern(enum DISP_BDG_ENUM module,
 			DSI_OUTREGBIT(cmdq, struct DSI_TX_SELF_PAT_CON0_REG,
 					TX_REG[i]->DSI_TX_SELF_PAT_CON0,
 					SELF_PAT_PRE_MODE, 0);
+			DSI_OUTREGBIT(cmdq, struct DSI_TX_SELF_PAT_CON0_REG,
+					TX_REG[i]->DSI_TX_SELF_PAT_CON0,
+					SELF_PAT_POST_MODE, 0);
 		}
 
 	}
@@ -1806,6 +1812,14 @@ int bdg_tx_start(enum DISP_BDG_ENUM module, void *cmdq)
 		DSI_OUTREGBIT(cmdq, struct DSI_TX_START_REG,
 				TX_REG[i]->DSI_TX_START, DSI_TX_START, 1);
 	}
+	if (cmdq == NULL)
+		pr_info("[bdg_diag] mode=0x%x txrx=0x%x pscon=0x%x start=0x%x intsta=0x%x dbg7=0x%x\n",
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON),
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_TXRX_CON),
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PSCON),
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_START),
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_INTSTA),
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_STATE_DBG7));
 
 	return 0;
 }
