@@ -606,8 +606,14 @@ static void lcm_init(void)
 	SET_RESET_PIN(1);
 	MDELAY(20);
 
+	pr_info("[ili7807_diag] lcm_init START\n");
 	push_table(NULL, init_setting_vdo,
 		   sizeof(init_setting_vdo) / sizeof(struct LCM_setting_table), 1);
+	{
+		unsigned char cmd = 0x0a, buf[1] = {0};
+		lcm_util.dsi_dcs_read_lcm_reg_v2(cmd, buf, 1);
+		pr_info("[ili7807_diag] lcm_init END dcs_0x0a=0x%02x\n", buf[0]);
+	}
 }
 
 static void lcm_suspend(void)

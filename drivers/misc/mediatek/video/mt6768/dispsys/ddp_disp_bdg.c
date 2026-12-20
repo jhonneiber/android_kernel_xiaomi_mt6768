@@ -322,6 +322,7 @@ void set_LDO_on(void *cmdq)
 		timeout--;
 	}
 
+	pr_info("[bdg_diag] set_LDO_on LDO_STATUS=0x%x timeout=%u\n", reg1, timeout);
 	if (timeout == 0)
 		return;
 
