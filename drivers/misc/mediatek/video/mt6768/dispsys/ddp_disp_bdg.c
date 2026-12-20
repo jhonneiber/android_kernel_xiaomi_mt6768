@@ -1776,6 +1776,10 @@ int bdg_tx_bist_pattern(enum DISP_BDG_ENUM module,
 			DSI_OUTREGBIT(cmdq, struct DSI_TX_SELF_PAT_CON0_REG,
 					TX_REG[i]->DSI_TX_SELF_PAT_CON0,
 					SELF_PAT_PRE_MODE, 1);
+			pr_info("[bdg_diag] id=0x%x pat0=0x%x start=0x%x\n",
+				mtk_spi_read(0x0),
+				mtk_spi_read((unsigned long)&TX_REG[i]->DSI_TX_SELF_PAT_CON0),
+				mtk_spi_read((unsigned long)&TX_REG[i]->DSI_TX_START));
 		} else {
 			DSI_OUTREGBIT(cmdq, struct DSI_TX_SELF_PAT_CON0_REG,
 					TX_REG[i]->DSI_TX_SELF_PAT_CON0,

@@ -5023,8 +5023,6 @@ int primary_display_resume(void)
 		data_config = dpmgr_path_get_last_config(pgc->dpmgr_handle);
 		bdg_common_init(DISP_BDG_DSI0, data_config, NULL);
 		mipi_dsi_rx_mac_init(DISP_BDG_DSI0, data_config, NULL);
-		bdg_tx_bist_pattern(DISP_BDG_DSI0, NULL, true, 0, 0xff, 0x00, 0x00);
-		pr_info("[bdg_diag] BIST RED enabled (connected=%d)\n", bdg_is_bdg_connected());
 	}
 
 #ifdef CONFIG_MTK_HIGH_FRAME_RATE
@@ -5188,6 +5186,8 @@ int primary_display_resume(void)
 
 	if (bdg_is_bdg_connected() == 1 && get_mt6382_init()) {
 		bdg_tx_set_mode(DISP_BDG_DSI0, NULL, get_bdg_tx_mode());
+		bdg_tx_bist_pattern(DISP_BDG_DSI0, NULL, true, 0, 0xff, 0x00, 0x00);
+		pr_info("[bdg_diag] BIST RED right before bdg_tx_start\n");
 		bdg_tx_start(DISP_BDG_DSI0, NULL);
 	}
 /* SW workaround.
