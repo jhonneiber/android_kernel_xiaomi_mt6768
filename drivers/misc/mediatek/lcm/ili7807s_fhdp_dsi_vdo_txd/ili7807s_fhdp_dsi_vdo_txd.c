@@ -611,7 +611,10 @@ static void lcm_init(void)
 		   sizeof(init_setting_vdo) / sizeof(struct LCM_setting_table), 1);
 	{
 		unsigned char cmd = 0x0a, buf[1] = {0};
+		extern int bdg_set_dcs_read_cmd(bool enable, void *cmdq);
+		bdg_set_dcs_read_cmd(true, NULL);
 		lcm_util.dsi_dcs_read_lcm_reg_v2(cmd, buf, 1);
+		bdg_set_dcs_read_cmd(false, NULL);
 		pr_info("[ili7807_diag] lcm_init END dcs_0x0a=0x%02x\n", buf[0]);
 	}
 }
