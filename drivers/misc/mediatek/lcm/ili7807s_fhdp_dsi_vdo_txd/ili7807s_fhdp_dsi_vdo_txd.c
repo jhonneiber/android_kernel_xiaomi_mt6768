@@ -558,8 +558,8 @@ static void lcm_get_params(struct LCM_PARAMS *params)
 	params->dsi.dsc_params.dec_delay = 526;
 	params->dsi.dsc_params.scale_value = 32;
 	params->dsi.dsc_params.increment_interval = 237;
-	params->dsi.dsc_params.decrement_interval = 12;
-	params->dsi.dsc_params.line_bpg_offset = 7;
+	params->dsi.dsc_params.decrement_interval = 7;
+	params->dsi.dsc_params.line_bpg_offset = 12;
 	params->dsi.dsc_params.nfl_bpg_offset = 2731;
 	params->dsi.dsc_params.slice_bpg_offset = 2604;
 	params->dsi.dsc_params.initial_offset = 6144;

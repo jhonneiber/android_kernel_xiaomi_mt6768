@@ -1720,6 +1720,11 @@ int disp_aal_set_param(struct DISP_AAL_PARAM __user *param,
 	if (atomic_read(&g_aal_backlight_notified) == 0)
 		backlight_value = 0;
 
+	if (backlight_value > disp_pwm_get_max_backlight(DISP_PWM0))
+		backlight_value = disp_pwm_get_max_backlight(DISP_PWM0);
+	else if (backlight_value < 0)
+		backlight_value = 0;
+
 	if (ret == 0)
 		ret |= disp_pwm_set_backlight_cmdq(DISP_PWM0,
 			backlight_value, cmdq);
