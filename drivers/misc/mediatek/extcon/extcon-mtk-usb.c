@@ -587,6 +587,7 @@ static void mtk_usb_diag_work(struct work_struct *w)
 		g_extcon->c_role, !!g_extcon->role_sw, !!g_extcon->usb_psy,
 		!!g_extcon->tcpc_dev, attach, pol, g_extcon->bypss_typec_sink);
 }
+static DECLARE_DELAYED_WORK(usb_diag_dwork, mtk_usb_diag_work);
 
 static int mtk_usb_extcon_probe(struct platform_device *pdev)
 {
@@ -707,12 +708,8 @@ static int mtk_usb_extcon_probe(struct platform_device *pdev)
 
 	g_extcon = extcon;
 
-	{
-		static void mtk_usb_diag_work(struct work_struct *w);
-		static DECLARE_DELAYED_WORK(usb_diag_dwork, mtk_usb_diag_work);
-		queue_delayed_work(extcon->extcon_wq, &usb_diag_dwork,
-				   msecs_to_jiffies(70000));
-	}
+	queue_delayed_work(extcon->extcon_wq, &usb_diag_dwork,
+			   msecs_to_jiffies(70000));
 
 	platform_set_drvdata(pdev, extcon);
 
