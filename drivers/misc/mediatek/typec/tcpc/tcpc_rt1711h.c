@@ -1533,6 +1533,8 @@ static int rt1711_tcpcdev_init(struct rt1711_chip *chip, struct device *dev)
 
 #define RICHTEK_1711_VID	0x29cf
 #define RICHTEK_1711_PID	0x1711
+#define SC2150_VID		0x311c
+#define SC2150_PID		0x2150
 
 static inline int rt1711h_check_revision(struct i2c_client *client)
 {
@@ -1548,7 +1550,7 @@ static inline int rt1711h_check_revision(struct i2c_client *client)
 
 	g_pd_is_present = true;
 
-	if (vid != RICHTEK_1711_VID) {
+	if (vid != RICHTEK_1711_VID && vid != SC2150_VID) {
 		pr_info("%s failed, VID=0x%04x\n", __func__, vid);
 		return -ENODEV;
 	}
@@ -1559,7 +1561,7 @@ static inline int rt1711h_check_revision(struct i2c_client *client)
 		return -EIO;
 	}
 
-	if (pid != RICHTEK_1711_PID) {
+	if (pid != RICHTEK_1711_PID && pid != SC2150_PID) {
 		pr_info("%s failed, PID=0x%04x\n", __func__, pid);
 		return -ENODEV;
 	}
