@@ -1813,7 +1813,7 @@ int bdg_tx_start(enum DISP_BDG_ENUM module, void *cmdq)
 		DSI_OUTREGBIT(cmdq, struct DSI_TX_START_REG,
 				TX_REG[i]->DSI_TX_START, DSI_TX_START, 1);
 	}
-	if (cmdq == NULL)
+	if (cmdq == NULL && mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON) != 0)
 		pr_info("[bdg_diag] mode=0x%x txrx=0x%x pscon=0x%x start=0x%x intsta=0x%x dbg7=0x%x\n",
 			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON),
 			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_TXRX_CON),
@@ -1821,7 +1821,7 @@ int bdg_tx_start(enum DISP_BDG_ENUM module, void *cmdq)
 			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_START),
 			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_INTSTA),
 			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_STATE_DBG7));
-	if (cmdq == NULL)
+	if (cmdq == NULL && mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON) != 0)
 		pr_info("[bdg_diag] phy=%08x/%08x/%08x/%08x size=0x%x vact=%u hsa=%u hbp=%u hfp=%u\n",
 			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_TIMECON0),
 			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_TIMECON1),

@@ -87,7 +87,6 @@ static struct LCM_setting_table init_setting_vdo[] = {
 	{0x34, 1, {0x07} },
 	{0x35, 1, {0x11} },
 	{0x36, 1, {0x10} },
-	{0x36, 1, {0x10} },
 	{0x37, 1, {0x13} },
 	{0x38, 1, {0x12} },
 	{0x39, 1, {0x07} },
@@ -609,14 +608,7 @@ static void lcm_init(void)
 	pr_info("[ili7807_diag] lcm_init START\n");
 	push_table(NULL, init_setting_vdo,
 		   sizeof(init_setting_vdo) / sizeof(struct LCM_setting_table), 1);
-	{
-		unsigned char cmd = 0x0a, buf[1] = {0};
-		extern int bdg_set_dcs_read_cmd(bool enable, void *cmdq);
-		bdg_set_dcs_read_cmd(true, NULL);
-		lcm_util.dsi_dcs_read_lcm_reg_v2(cmd, buf, 1);
-		bdg_set_dcs_read_cmd(false, NULL);
-		pr_info("[ili7807_diag] lcm_init END dcs_0x0a=0x%02x\n", buf[0]);
-	}
+
 }
 
 static void lcm_suspend(void)

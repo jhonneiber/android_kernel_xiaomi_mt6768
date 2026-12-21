@@ -5186,8 +5186,6 @@ int primary_display_resume(void)
 
 	if (bdg_is_bdg_connected() == 1 && get_mt6382_init()) {
 		bdg_tx_set_mode(DISP_BDG_DSI0, NULL, get_bdg_tx_mode());
-		bdg_tx_bist_pattern(DISP_BDG_DSI0, NULL, true, 0, 0xff, 0x00, 0x00);
-		pr_info("[bdg_diag] BIST RED right before bdg_tx_start\n");
 		bdg_tx_start(DISP_BDG_DSI0, NULL);
 	}
 /* SW workaround.
