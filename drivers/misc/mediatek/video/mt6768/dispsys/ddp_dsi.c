@@ -3085,6 +3085,13 @@ void DSI_set_cmdq_V2(enum DISP_MODULE_ENUM module, struct cmdqRecStruct *cmdq,
 	else
 		return;
 
+#ifdef CONFIG_MTK_MT6382_BDG
+	if (bdg_is_bdg_connected() == 1 && module == DISP_MODULE_DSI0) {
+		BDG_set_cmdq_V2_DSI0(cmdq, cmd, count, para_list, force_update);
+		return;
+	}
+#endif
+
 	if (DSI_REG[d]->DSI_MODE_CTRL.MODE) { /* vdo cmd */
 		struct DSI_VM_CMD_CON_REG vm_cmdq;
 		struct DSI_VM_CMDQ *vm_data;
