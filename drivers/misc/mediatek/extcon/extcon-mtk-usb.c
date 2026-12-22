@@ -589,6 +589,11 @@ static void mtk_usb_diag_work(struct work_struct *w)
 	pr_info("[usb_diag] c_role=%d role_sw=%d usb_psy=%d tcpc=%d attach=%d pol=%d bypass_sink=%d\n",
 		g_extcon->c_role, !!g_extcon->role_sw, !!g_extcon->usb_psy,
 		!!g_extcon->tcpc_dev, attach, pol, g_extcon->bypss_typec_sink);
+	if (g_extcon->c_role != DUAL_PROP_DR_DEVICE) {
+		pr_info("[usb_diag] forcing DUAL_PROP_DR_DEVICE (was %d)\n",
+			g_extcon->c_role);
+		mtk_usb_extcon_set_role(g_extcon, DUAL_PROP_DR_DEVICE);
+	}
 	if (g_extcon->extcon_wq)
 		queue_delayed_work(g_extcon->extcon_wq, &usb_diag_dwork,
 				   msecs_to_jiffies(15000));
