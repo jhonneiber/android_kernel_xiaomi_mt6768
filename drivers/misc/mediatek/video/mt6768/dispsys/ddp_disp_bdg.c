@@ -1832,6 +1832,13 @@ int bdg_tx_start(enum DISP_BDG_ENUM module, void *cmdq)
 			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_HSA_WC),
 			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_HBP_WC),
 			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_HFP_WC));
+	if (cmdq == NULL && mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON) != 0)
+		pr_info("[bdg_diag] rx_int main=%x phyf=%x dsif=%x ddif=%x ipif=%x fifof=%x phy=%x dsi=%x ipi=%x\n",
+			mtk_spi_read(0x0000d00c), mtk_spi_read(0x0000d200),
+			mtk_spi_read(0x0000d220), mtk_spi_read(0x0000d240),
+			mtk_spi_read(0x0000d260), mtk_spi_read(0x0000d280),
+			mtk_spi_read(0x0000d210), mtk_spi_read(0x0000d230),
+			mtk_spi_read(0x0000d270));
 
 	return 0;
 }
