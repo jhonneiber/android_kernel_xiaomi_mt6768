@@ -28,6 +28,8 @@
 
 static struct LCM_UTIL_FUNCS lcm_util;
 
+extern void BDG_set_cmdq_V2_DSI0(void *cmdq, unsigned int cmd, unsigned char count, unsigned char *para_list, unsigned char force_update);
+
 #define SET_RESET_PIN(v) (lcm_util.set_reset_pin((v)))
 #define MDELAY(n) (lcm_util.mdelay(n))
 #define UDELAY(n) (lcm_util.udelay(n))
@@ -453,8 +455,10 @@ static void push_table(void *cmdq, struct LCM_setting_table *table,
 		case REGFLAG_END_OF_TABLE:
 			break;
 		default:
-			dsi_set_cmdq_V22(cmdq, cmd, table[i].count,
-					 table[i].para_list, force_update);
+			if (cmd == 0x11 || cmd == 0x29 || cmd == 0x20 || cmd == 0x10 || cmd == 0x28)
+				pr_info("[ili7807_diag] bdg_cmd cmd=0x%02x cnt=%u\n", cmd, table[i].count);
+			BDG_set_cmdq_V2_DSI0(NULL, cmd, table[i].count,
+					     table[i].para_list, force_update);
 			break;
 		}
 	}
