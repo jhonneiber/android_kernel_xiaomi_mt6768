@@ -1807,6 +1807,8 @@ int bdg_tx_start(enum DISP_BDG_ENUM module, void *cmdq)
 //	DISPINFO("%s, DSI_TX_START=0x%08x\n",__func__,
 //		mtk_spi_read((unsigned long)(&TX_REG[0]->DSI_TX_START)));
 
+	if (cmdq == NULL && mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON) != 0)
+		bdg_tx_bist_pattern(module, cmdq, true, 1, 255, 0, 0);
 	for (i = DSI_MODULE_BEGIN(module); i <= DSI_MODULE_END(module); i++) {
 		DSI_OUTREGBIT(cmdq, struct DSI_TX_START_REG,
 				TX_REG[i]->DSI_TX_START, DSI_TX_START, 0);
