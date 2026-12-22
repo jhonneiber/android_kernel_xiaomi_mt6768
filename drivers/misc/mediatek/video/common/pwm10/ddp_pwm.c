@@ -619,6 +619,13 @@ int disp_pwm_set_backlight_cmdq(enum disp_pwm_id_t id,
 
 		DISP_REG_MASK(cmdq, reg_base + DISP_PWM_COMMIT_OFF, 1, ~0);
 		DISP_REG_MASK(cmdq, reg_base + DISP_PWM_COMMIT_OFF, 0, ~0);
+		if (old_pwm == 0 || level_1024 == 0 || abs_diff > 64) {
+			pr_info("[pwm_diag] cmdq=%d lvl=%d old=%d mode=%d base=0x%lx en=0x%x con0=0x%x con1=0x%x\n",
+				cmdq ? 1 : 0, level_1024, old_pwm, g_pwm_led_mode, reg_base,
+				DISP_REG_GET(reg_base + DISP_PWM_EN_OFF),
+				DISP_REG_GET(reg_base + DISP_PWM_CON_0_OFF),
+				DISP_REG_GET(reg_base + DISP_PWM_CON_1_OFF));
+		}
 	}
 
 	if (g_pwm_led_mode == MT65XX_LED_MODE_CUST_BLS_PWM &&
