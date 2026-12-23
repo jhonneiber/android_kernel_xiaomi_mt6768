@@ -4770,6 +4770,29 @@ void bdg_first_init(void)
 
 	spislv_init();
 	spislv_switch_speed_hz(SPI_TX_LOW_SPEED_HZ, SPI_RX_LOW_SPEED_HZ);
+	pr_info("[bdg_lk_live] mode=0x%x txrx=0x%x pscon=0x%x start=0x%x intsta=0x%x dbg7=0x%x\n",
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_TXRX_CON),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PSCON),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_START),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_INTSTA),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_STATE_DBG7));
+	pr_info("[bdg_lk_live] phy=%08x/%08x/%08x/%08x size=0x%x vact=%u hsa=%u hbp=%u hfp=%u\n",
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_TIMECON0),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_TIMECON1),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_TIMECON2),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_TIMECON3),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_SIZE_CON),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_VACT_NL),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_HSA_WC),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_HBP_WC),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_HFP_WC));
+	pr_info("[bdg_lk_live] rx_int main=%x phyf=%x dsif=%x ddif=%x ipif=%x fifof=%x phy=%x dsi=%x ipi=%x\n",
+		mtk_spi_read(0x0000d00c), mtk_spi_read(0x0000d200),
+		mtk_spi_read(0x0000d220), mtk_spi_read(0x0000d240),
+		mtk_spi_read(0x0000d260), mtk_spi_read(0x0000d280),
+		mtk_spi_read(0x0000d210), mtk_spi_read(0x0000d230),
+		mtk_spi_read(0x0000d270));
 
 	DSI_OUTREGBIT(NULL, struct GPIO_MODE1_REG, GPIO->GPIO_MODE1, GPIO12, 1);
 	output_debug_signal();
