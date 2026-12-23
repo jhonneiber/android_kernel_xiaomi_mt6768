@@ -1813,8 +1813,9 @@ int bdg_tx_start(enum DISP_BDG_ENUM module, void *cmdq)
 				TX_REG[i]->DSI_TX_START, DSI_TX_START, 1);
 	}
 		if (cmdq == NULL && DSI2_REG && TX_REG[0] && mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON) != 0) {
-		mtk_spi_write((unsigned long)DSI2_REG + 0x14, 0x00010000);
-		mtk_spi_write((unsigned long)TX_REG[0] + 0x88, 0x00000440);
+		mtk_spi_write((unsigned long)MIPI_TX_REG + 0x14c, 0x00000100);
+		mtk_spi_write((unsigned long)MIPI_TX_REG + 0x18c, 0x00000000);
+		mtk_spi_write((unsigned long)MIPI_TX_REG + 0x194, 0x00000000);
 	}
 	if (cmdq == NULL && mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON) != 0)
 		pr_info("[bdg_diag] mode=0x%x txrx=0x%x pscon=0x%x start=0x%x intsta=0x%x dbg7=0x%x\n",
