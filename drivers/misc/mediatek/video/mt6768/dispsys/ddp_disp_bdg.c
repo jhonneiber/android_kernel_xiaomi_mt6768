@@ -1839,6 +1839,27 @@ int bdg_tx_start(enum DISP_BDG_ENUM module, void *cmdq)
 			mtk_spi_read(0x0000d260), mtk_spi_read(0x0000d280),
 			mtk_spi_read(0x0000d210), mtk_spi_read(0x0000d230),
 			mtk_spi_read(0x0000d270));
+	if (cmdq == NULL && mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON) != 0) {
+		pr_info("[bdg_diag2] vsa=%u vbp=%u vfp=%u dsc=0x%x/%ux%u/m0x%x/cfg0x%x\n",
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_VSA_NL),
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_VBP_NL),
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_VFP_NL),
+			mtk_spi_read((unsigned long)&DSC_REG->DISP_DSC_CON),
+			mtk_spi_read((unsigned long)&DSC_REG->DISP_DSC_PIC_W),
+			mtk_spi_read((unsigned long)&DSC_REG->DISP_DSC_PIC_H),
+			mtk_spi_read((unsigned long)&DSC_REG->DISP_DSC_MODE),
+			mtk_spi_read((unsigned long)&DSC_REG->DISP_DSC_CFG));
+		pr_info("[bdg_diag2] rdma=0x%x/0x%x/0x%x mutex=0x%x/0x%x/0x%x cg=0x%x post=0x%x/0x%x\n",
+			mtk_spi_read((unsigned long)&RDMA_REG->DISP_RDMA_GLOBAL_CON),
+			mtk_spi_read((unsigned long)&RDMA_REG->DISP_RDMA_SIZE_CON_0),
+			mtk_spi_read((unsigned long)&RDMA_REG->DISP_RDMA_SIZE_CON_1),
+			mtk_spi_read((unsigned long)&MUTEX_REG->DISP_MUTEX0_EN),
+			mtk_spi_read((unsigned long)&MUTEX_REG->DISP_MUTEX0_MOD0),
+			mtk_spi_read((unsigned long)&MUTEX_REG->DISP_MUTEX0_CTL),
+			mtk_spi_read((unsigned long)&DISPSYS_REG->MMSYS_CG_CON0),
+			mtk_spi_read((unsigned long)&DISPSYS_REG->MIPI_RX_POST_CTRL),
+			mtk_spi_read((unsigned long)&DISPSYS_REG->DDI_POST_CTRL));
+	}
 
 	return 0;
 }
@@ -4793,6 +4814,25 @@ void bdg_first_init(void)
 		mtk_spi_read(0x0000d260), mtk_spi_read(0x0000d280),
 		mtk_spi_read(0x0000d210), mtk_spi_read(0x0000d230),
 		mtk_spi_read(0x0000d270));
+	pr_info("[bdg_lk_live2] vsa=%u vbp=%u vfp=%u dsc=0x%x/%ux%u/m0x%x/cfg0x%x\n",
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_VSA_NL),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_VBP_NL),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_VFP_NL),
+		mtk_spi_read((unsigned long)&DSC_REG->DISP_DSC_CON),
+		mtk_spi_read((unsigned long)&DSC_REG->DISP_DSC_PIC_W),
+		mtk_spi_read((unsigned long)&DSC_REG->DISP_DSC_PIC_H),
+		mtk_spi_read((unsigned long)&DSC_REG->DISP_DSC_MODE),
+		mtk_spi_read((unsigned long)&DSC_REG->DISP_DSC_CFG));
+	pr_info("[bdg_lk_live2] rdma=0x%x/0x%x/0x%x mutex=0x%x/0x%x/0x%x cg=0x%x post=0x%x/0x%x\n",
+		mtk_spi_read((unsigned long)&RDMA_REG->DISP_RDMA_GLOBAL_CON),
+		mtk_spi_read((unsigned long)&RDMA_REG->DISP_RDMA_SIZE_CON_0),
+		mtk_spi_read((unsigned long)&RDMA_REG->DISP_RDMA_SIZE_CON_1),
+		mtk_spi_read((unsigned long)&MUTEX_REG->DISP_MUTEX0_EN),
+		mtk_spi_read((unsigned long)&MUTEX_REG->DISP_MUTEX0_MOD0),
+		mtk_spi_read((unsigned long)&MUTEX_REG->DISP_MUTEX0_CTL),
+		mtk_spi_read((unsigned long)&DISPSYS_REG->MMSYS_CG_CON0),
+		mtk_spi_read((unsigned long)&DISPSYS_REG->MIPI_RX_POST_CTRL),
+		mtk_spi_read((unsigned long)&DISPSYS_REG->DDI_POST_CTRL));
 
 	DSI_OUTREGBIT(NULL, struct GPIO_MODE1_REG, GPIO->GPIO_MODE1, GPIO12, 1);
 	output_debug_signal();
