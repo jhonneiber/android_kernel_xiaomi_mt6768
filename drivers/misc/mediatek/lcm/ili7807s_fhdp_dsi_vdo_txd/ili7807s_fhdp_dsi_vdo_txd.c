@@ -613,6 +613,7 @@ static void lcm_init(void)
 	push_table(NULL, init_setting_vdo,
 		   sizeof(init_setting_vdo) / sizeof(struct LCM_setting_table), 1);
 	pr_info("[ili7807_diag] lcm_init END\n");
+	{ extern void r91_read_0a(void); r91_read_0a(); }
 
 }
 

@@ -5552,3 +5552,33 @@ int bdg_mipi_clk_change_for_resume(int msg, int en)
 }
 
 
+
+void r91_read_0a(void)
+{
+	unsigned long tx, q;
+	u32 rx03, rx47, intsta, cmdq_con, trig, mode;
+
+	if (!TX_REG[0] || !TX_CMDQ_REG[0]) {
+		pr_info("[r91_0a] TX_REG/TX_CMDQ_REG NULL\n");
+		return;
+	}
+	tx = (unsigned long)TX_REG[0];
+	q = (unsigned long)TX_CMDQ_REG[0];
+	mode = mtk_spi_read(tx + 0x014);
+	bdg_set_dcs_read_cmd(true, NULL);
+	mtk_spi_write(tx + 0x00c, 0);          /* clear INTSTA */
+	mtk_spi_write(q + 0x000, 0x00013700);  /* Set Max Return Size = 1 */
+	mtk_spi_write(q + 0x004, 0x000a0604);  /* BTA + DCS Read 0x0A */
+	mtk_spi_write(tx + 0x060, 0x00000002); /* CMDQ_SIZE = 2 */
+	mtk_spi_write(tx + 0x000, 0x00000000); /* DSI_TX_START = 0 */
+	mtk_spi_write(tx + 0x000, 0x00000001); /* DSI_TX_START = 1 */
+	mdelay(20);
+	intsta = mtk_spi_read(tx + 0x00c);
+	cmdq_con = mtk_spi_read(tx + 0x060);
+	rx03 = mtk_spi_read(tx + 0x074);
+	rx47 = mtk_spi_read(tx + 0x078);
+	trig = mtk_spi_read(tx + 0x088);
+	bdg_set_dcs_read_cmd(false, NULL);
+	pr_info("[r91_0a] mode=%x intsta=%x con=%x rx03=%08x rx47=%08x trig=%x\n",
+		mode, intsta, cmdq_con, rx03, rx47, trig);
+}
