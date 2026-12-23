@@ -8218,3 +8218,19 @@ void DSI_dynfps_send_cmd(
 #endif
 
 
+
+void r89_dump_ap_dsi(void)
+{
+	void __iomem *b = (void __iomem *)DSI_REG[0];
+
+	if (!b) {
+		pr_info("[ap_dsi] DSI_REG[0] is NULL\n");
+		return;
+	}
+	pr_info("[ap_dsi] start=%x mode=%x txrx=%x pscon=%x vsa=%x vbp=%x vfp=%x vact=%x hsa=%x hbp=%x hfp=%x bllp=%x dbg7=%x intsta=%x\n",
+		readl(b + 0x000), readl(b + 0x014), readl(b + 0x018),
+		readl(b + 0x01c), readl(b + 0x020), readl(b + 0x024),
+		readl(b + 0x028), readl(b + 0x02c), readl(b + 0x050),
+		readl(b + 0x054), readl(b + 0x058), readl(b + 0x05c),
+		readl(b + 0x17c), readl(b + 0x00c));
+}
