@@ -1886,6 +1886,18 @@ void bdg_diag_late(void)
 		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_COM_CON),
 		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_SHADOW_DEBUG),
 		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_RESYNC_CON));
+	pr_info("[bdg_late_sys] ldo=%x/%x/%x pwr=%x rst=%x dg=%x misc=%x pll=%x/%x/%x g1=%x\n",
+		mtk_spi_read((unsigned long)&SYS_REG->SYSREG_LDO_CTRL0),
+		mtk_spi_read((unsigned long)&SYS_REG->SYSREG_LDO_CTRL1),
+		mtk_spi_read((unsigned long)&SYS_REG->LDO_STATUS),
+		mtk_spi_read((unsigned long)&SYS_REG->SYSREG_PWR_CTRL),
+		mtk_spi_read((unsigned long)&SYS_REG->SYSREG_RST_CTRL),
+		mtk_spi_read((unsigned long)&SYS_REG->RST_DG_CTRL),
+		mtk_spi_read((unsigned long)&SYS_REG->DISP_MISC0),
+		mtk_spi_read((unsigned long)&APMIXEDSYS->MAINPLL_CON0),
+		mtk_spi_read((unsigned long)&APMIXEDSYS->MAINPLL_CON1),
+		mtk_spi_read((unsigned long)&APMIXEDSYS->AP_PLL_CON3),
+		mtk_spi_read((unsigned long)&GPIO->GPIO_MODE1));
 }
 
 int bdg_tx_clr_sta(enum DISP_BDG_ENUM module, void *cmdq)
@@ -4883,6 +4895,18 @@ void bdg_first_init(void)
 				mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_COM_CON),
 				mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_SHADOW_DEBUG),
 				mtk_spi_read((unsigned long)&TX_REG[0]->DSI_RESYNC_CON));
+			pr_info("[bdg_lk_sys] ldo=%x/%x/%x pwr=%x rst=%x dg=%x misc=%x pll=%x/%x/%x g1=%x\n",
+				mtk_spi_read((unsigned long)&SYS_REG->SYSREG_LDO_CTRL0),
+				mtk_spi_read((unsigned long)&SYS_REG->SYSREG_LDO_CTRL1),
+				mtk_spi_read((unsigned long)&SYS_REG->LDO_STATUS),
+				mtk_spi_read((unsigned long)&SYS_REG->SYSREG_PWR_CTRL),
+				mtk_spi_read((unsigned long)&SYS_REG->SYSREG_RST_CTRL),
+				mtk_spi_read((unsigned long)&SYS_REG->RST_DG_CTRL),
+				mtk_spi_read((unsigned long)&SYS_REG->DISP_MISC0),
+				mtk_spi_read((unsigned long)&APMIXEDSYS->MAINPLL_CON0),
+				mtk_spi_read((unsigned long)&APMIXEDSYS->MAINPLL_CON1),
+				mtk_spi_read((unsigned long)&APMIXEDSYS->AP_PLL_CON3),
+				mtk_spi_read((unsigned long)&GPIO->GPIO_MODE1));
 
 	DSI_OUTREGBIT(NULL, struct GPIO_MODE1_REG, GPIO->GPIO_MODE1, GPIO12, 1);
 	output_debug_signal();
