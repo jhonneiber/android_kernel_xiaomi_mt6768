@@ -1812,6 +1812,10 @@ int bdg_tx_start(enum DISP_BDG_ENUM module, void *cmdq)
 		DSI_OUTREGBIT(cmdq, struct DSI_TX_START_REG,
 				TX_REG[i]->DSI_TX_START, DSI_TX_START, 1);
 	}
+		if (cmdq == NULL && DSI2_REG && TX_REG[0] && mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON) != 0) {
+		mtk_spi_write((unsigned long)DSI2_REG + 0x14, 0x00010000);
+		mtk_spi_write((unsigned long)TX_REG[0] + 0x88, 0x00000440);
+	}
 	if (cmdq == NULL && mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON) != 0)
 		pr_info("[bdg_diag] mode=0x%x txrx=0x%x pscon=0x%x start=0x%x intsta=0x%x dbg7=0x%x\n",
 			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON),
@@ -1869,16 +1873,21 @@ int bdg_tx_start(enum DISP_BDG_ENUM module, void *cmdq)
 	return 0;
 }
 
-static u32 r85_lk_mphy[64], r85_lk_tx[64], r85_lk_rx[64], r85_lk_clk[64];
+static u32 r86_mphy[128], r86_tx[128], r86_rx[192], r86_clk[128], r86_dsc[64], r86_disp[64];
 static int r85_lk_saved;
 static void r85_save_lk(void)
 {
 	int i;
+	for (i = 0; i < 128; i++) {
+		r86_mphy[i] = mtk_spi_read((unsigned long)MIPI_TX_REG + i * 4);
+		r86_tx[i]   = mtk_spi_read((unsigned long)TX_REG[0] + i * 4);
+		r86_clk[i]  = mtk_spi_read((unsigned long)TOPCKGEN + i * 4);
+	}
+	for (i = 0; i < 192; i++)
+		r86_rx[i]   = mtk_spi_read((unsigned long)DSI2_REG + i * 4);
 	for (i = 0; i < 64; i++) {
-		r85_lk_mphy[i] = mtk_spi_read((unsigned long)MIPI_TX_REG + i * 4);
-		r85_lk_tx[i]   = mtk_spi_read((unsigned long)TX_REG[0] + i * 4);
-		r85_lk_rx[i]   = mtk_spi_read((unsigned long)DSI2_REG + i * 4);
-		r85_lk_clk[i]  = mtk_spi_read((unsigned long)TOPCKGEN + i * 4);
+		r86_dsc[i]  = mtk_spi_read((unsigned long)DSC_REG + i * 4);
+		r86_disp[i] = mtk_spi_read((unsigned long)DISPSYS_REG + i * 4);
 	}
 	r85_lk_saved = 1;
 	pr_info("[bdg_diff_saved] ok\n");
@@ -1918,21 +1927,29 @@ void bdg_diag_late(void)
 		static int r85_dumped;
 		if (!r85_dumped) {
 			r85_dumped = 1;
-			for (i = 0; i < 64; i++) {
+			for (i = 0; i < 128; i++) {
 				u32 v;
 				v = mtk_spi_read((unsigned long)MIPI_TX_REG + i * 4);
-				if (v != r85_lk_mphy[i]) { diffs++; pr_info("[bdg_diff] MPHY+0x%02x lk=%08x ker=%08x\n", i * 4, r85_lk_mphy[i], v); }
+				if (v != r86_mphy[i]) { diffs++; pr_info("[bdg_diff] MPHY+0x%03x lk=%08x ker=%08x\n", i * 4, r86_mphy[i], v); }
 				v = mtk_spi_read((unsigned long)TX_REG[0] + i * 4);
-				if (v != r85_lk_tx[i])   { diffs++; pr_info("[bdg_diff] TX+0x%02x lk=%08x ker=%08x\n", i * 4, r85_lk_tx[i], v); }
-				v = mtk_spi_read((unsigned long)DSI2_REG + i * 4);
-				if (v != r85_lk_rx[i])   { diffs++; pr_info("[bdg_diff] RX+0x%02x lk=%08x ker=%08x\n", i * 4, r85_lk_rx[i], v); }
+				if (v != r86_tx[i])   { diffs++; pr_info("[bdg_diff] TX+0x%03x lk=%08x ker=%08x\n", i * 4, r86_tx[i], v); }
 				v = mtk_spi_read((unsigned long)TOPCKGEN + i * 4);
-				if (v != r85_lk_clk[i])  { diffs++; pr_info("[bdg_diff] CLK+0x%02x lk=%08x ker=%08x\n", i * 4, r85_lk_clk[i], v); }
+				if (v != r86_clk[i])  { diffs++; pr_info("[bdg_diff] CLK+0x%03x lk=%08x ker=%08x\n", i * 4, r86_clk[i], v); }
+			}
+			for (i = 0; i < 192; i++) {
+				u32 v = mtk_spi_read((unsigned long)DSI2_REG + i * 4);
+				if (v != r86_rx[i])   { diffs++; pr_info("[bdg_diff] RX+0x%03x lk=%08x ker=%08x\n", i * 4, r86_rx[i], v); }
+			}
+			for (i = 0; i < 64; i++) {
+				u32 v;
+				v = mtk_spi_read((unsigned long)DSC_REG + i * 4);
+				if (v != r86_dsc[i])  { diffs++; pr_info("[bdg_diff] DSC+0x%03x lk=%08x ker=%08x\n", i * 4, r86_dsc[i], v); }
+				v = mtk_spi_read((unsigned long)DISPSYS_REG + i * 4);
+				if (v != r86_disp[i]) { diffs++; pr_info("[bdg_diff] DISP+0x%03x lk=%08x ker=%08x\n", i * 4, r86_disp[i], v); }
 			}
 			pr_info("[bdg_diff_done] total=%d\n", diffs);
 		}
-	}
-}
+	}}
 
 int bdg_tx_clr_sta(enum DISP_BDG_ENUM module, void *cmdq)
 {
@@ -2836,7 +2853,7 @@ int bdg_tx_init(enum DISP_BDG_ENUM module,
 	ret |= bdg_tx_set_mode(module, cmdq, CMD_MODE);
 	ret |= bdg_dsi_line_timing_dphy_setting(module, cmdq, tx_params);
 
-	DSI_OUTREG32(cmdq, TX_REG[0]->DSI_TX_INTEN, 0x1004);
+	DSI_OUTREG32(cmdq, TX_REG[0]->DSI_TX_INTEN, 0x0);
 	DSI_OUTREG32(cmdq, TX_REG[0]->DSI_TX_SHADOW_DEBUG, 0x0);
 	/* panel init*/
 //	ret |= bdg_lcm_init(pgc->plcm, 1);
