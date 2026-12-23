@@ -2679,6 +2679,20 @@ void dbg_set_cmdq_V2(enum DISP_BDG_ENUM module, void *cmdq,
 
 		DSI_OUTREG32(cmdq, TX_REG[0]->DSI_TX_CMDQ_CON,
 				(1 << 15) | (2 + (count) / 4));
+		if (cmd == 0x20 && count == 133) {
+			pr_info("[bdg_pps] con=0x%x q0=0x%x q1=0x%x q2=0x%x q3=0x%x\n",
+				mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_CMDQ_CON),
+				mtk_spi_read((unsigned long)&tx_cmdq[0]),
+				mtk_spi_read((unsigned long)&tx_cmdq[1]),
+				mtk_spi_read((unsigned long)&tx_cmdq[2]),
+				mtk_spi_read((unsigned long)&tx_cmdq[3]));
+		}
+		if (cmd == 0xFF && count == 3 && para_list[2] == 0x00) {
+			pr_info("[bdg_ff0] con=0x%x q0=0x%x q1=0x%x\n",
+				mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_CMDQ_CON),
+				mtk_spi_read((unsigned long)&tx_cmdq[0]),
+				mtk_spi_read((unsigned long)&tx_cmdq[1]));
+		}
 	} else {
 		t0.CONFG = 0;
 		t0.Data0 = cmd;
