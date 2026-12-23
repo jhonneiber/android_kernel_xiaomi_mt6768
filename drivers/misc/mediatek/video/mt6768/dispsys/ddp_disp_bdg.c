@@ -1869,6 +1869,21 @@ int bdg_tx_start(enum DISP_BDG_ENUM module, void *cmdq)
 	return 0;
 }
 
+static u32 r85_lk_mphy[64], r85_lk_tx[64], r85_lk_rx[64], r85_lk_clk[64];
+static int r85_lk_saved;
+static void r85_save_lk(void)
+{
+	int i;
+	for (i = 0; i < 64; i++) {
+		r85_lk_mphy[i] = mtk_spi_read((unsigned long)MIPI_TX_REG + i * 4);
+		r85_lk_tx[i]   = mtk_spi_read((unsigned long)TX_REG[0] + i * 4);
+		r85_lk_rx[i]   = mtk_spi_read((unsigned long)DSI2_REG + i * 4);
+		r85_lk_clk[i]  = mtk_spi_read((unsigned long)TOPCKGEN + i * 4);
+	}
+	r85_lk_saved = 1;
+	pr_info("[bdg_diff_saved] ok\n");
+}
+
 void bdg_diag_late(void)
 {
 	if (!TX_REG[0])
@@ -1898,6 +1913,25 @@ void bdg_diag_late(void)
 		mtk_spi_read((unsigned long)&APMIXEDSYS->MAINPLL_CON1),
 		mtk_spi_read((unsigned long)&APMIXEDSYS->AP_PLL_CON3),
 		mtk_spi_read((unsigned long)&GPIO->GPIO_MODE1));
+	if (r85_lk_saved) {
+		int i, diffs = 0;
+		static int r85_dumped;
+		if (!r85_dumped) {
+			r85_dumped = 1;
+			for (i = 0; i < 64; i++) {
+				u32 v;
+				v = mtk_spi_read((unsigned long)MIPI_TX_REG + i * 4);
+				if (v != r85_lk_mphy[i]) { diffs++; pr_info("[bdg_diff] MPHY+0x%02x lk=%08x ker=%08x\n", i * 4, r85_lk_mphy[i], v); }
+				v = mtk_spi_read((unsigned long)TX_REG[0] + i * 4);
+				if (v != r85_lk_tx[i])   { diffs++; pr_info("[bdg_diff] TX+0x%02x lk=%08x ker=%08x\n", i * 4, r85_lk_tx[i], v); }
+				v = mtk_spi_read((unsigned long)DSI2_REG + i * 4);
+				if (v != r85_lk_rx[i])   { diffs++; pr_info("[bdg_diff] RX+0x%02x lk=%08x ker=%08x\n", i * 4, r85_lk_rx[i], v); }
+				v = mtk_spi_read((unsigned long)TOPCKGEN + i * 4);
+				if (v != r85_lk_clk[i])  { diffs++; pr_info("[bdg_diff] CLK+0x%02x lk=%08x ker=%08x\n", i * 4, r85_lk_clk[i], v); }
+			}
+			pr_info("[bdg_diff_done] total=%d\n", diffs);
+		}
+	}
 }
 
 int bdg_tx_clr_sta(enum DISP_BDG_ENUM module, void *cmdq)
@@ -4907,6 +4941,7 @@ void bdg_first_init(void)
 				mtk_spi_read((unsigned long)&APMIXEDSYS->MAINPLL_CON1),
 				mtk_spi_read((unsigned long)&APMIXEDSYS->AP_PLL_CON3),
 				mtk_spi_read((unsigned long)&GPIO->GPIO_MODE1));
+			r85_save_lk();
 
 	DSI_OUTREGBIT(NULL, struct GPIO_MODE1_REG, GPIO->GPIO_MODE1, GPIO12, 1);
 	output_debug_signal();
