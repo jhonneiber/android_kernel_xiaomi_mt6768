@@ -1858,6 +1858,17 @@ int bdg_tx_start(enum DISP_BDG_ENUM module, void *cmdq)
 			mtk_spi_read((unsigned long)&DISPSYS_REG->MMSYS_CG_CON0),
 			mtk_spi_read((unsigned long)&DISPSYS_REG->MIPI_RX_POST_CTRL),
 			mtk_spi_read((unsigned long)&DISPSYS_REG->DDI_POST_CTRL));
+		pr_info("[bdg_ker_phy] lane=0x%x pll0=0x%x pll1=0x%x pwr=0x%x sw4=0x%x\n",
+			mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_LANE_CON),
+			mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_PLL_CON0),
+			mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_PLL_CON1),
+			mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_PLL_PWR),
+			mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_SW_CTRL_CON4));
+		msleep(50);
+		pr_info("[bdg_ker_50ms] intsta=0x%x dbg7=0x%x rx_main=0x%x dsif=0x%x\n",
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_INTSTA),
+			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_STATE_DBG7),
+			mtk_spi_read(0x0000d00c), mtk_spi_read(0x0000d220));
 	}
 
 	return 0;
@@ -4832,6 +4843,12 @@ void bdg_first_init(void)
 		mtk_spi_read((unsigned long)&DISPSYS_REG->MMSYS_CG_CON0),
 		mtk_spi_read((unsigned long)&DISPSYS_REG->MIPI_RX_POST_CTRL),
 		mtk_spi_read((unsigned long)&DISPSYS_REG->DDI_POST_CTRL));
+	pr_info("[bdg_lk_phy] lane=0x%x pll0=0x%x pll1=0x%x pwr=0x%x sw4=0x%x\n",
+		mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_LANE_CON),
+		mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_PLL_CON0),
+		mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_PLL_CON1),
+		mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_PLL_PWR),
+		mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_SW_CTRL_CON4));
 
 	DSI_OUTREGBIT(NULL, struct GPIO_MODE1_REG, GPIO->GPIO_MODE1, GPIO12, 1);
 	output_debug_signal();
