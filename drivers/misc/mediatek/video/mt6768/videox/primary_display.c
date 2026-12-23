@@ -5260,6 +5260,10 @@ int primary_display_resume(void)
 		_cmdq_start_trigger_loop();
 		DISPDBG("[POWER]start cmdq[end]\n");
 	}
+	if (bdg_is_bdg_connected() == 1 && get_mt6382_init()) {
+		extern void bdg_diag_late(void);
+		bdg_diag_late();
+	}
 	mmprofile_log_ex(ddp_mmp_get_events()->primary_resume,
 		MMPROFILE_FLAG_PULSE, 0, 9);
 

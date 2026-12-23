@@ -1864,14 +1864,22 @@ int bdg_tx_start(enum DISP_BDG_ENUM module, void *cmdq)
 			mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_PLL_CON1),
 			mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_PLL_PWR),
 			mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_SW_CTRL_CON4));
-		msleep(50);
-		pr_info("[bdg_ker_50ms] intsta=0x%x dbg7=0x%x rx_main=0x%x dsif=0x%x\n",
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_INTSTA),
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_STATE_DBG7),
-			mtk_spi_read(0x0000d00c), mtk_spi_read(0x0000d220));
 	}
 
 	return 0;
+}
+
+void bdg_diag_late(void)
+{
+	if (!TX_REG[0])
+		return;
+	msleep(100);
+	pr_info("[bdg_late] intsta=0x%x dbg7=0x%x rx_main=0x%x dsif=0x%x phyf=0x%x ddif=0x%x ipif=0x%x fifof=0x%x\n",
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_INTSTA),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_STATE_DBG7),
+		mtk_spi_read(0x0000d00c), mtk_spi_read(0x0000d220),
+		mtk_spi_read(0x0000d200), mtk_spi_read(0x0000d240),
+		mtk_spi_read(0x0000d260), mtk_spi_read(0x0000d280));
 }
 
 int bdg_tx_clr_sta(enum DISP_BDG_ENUM module, void *cmdq)
