@@ -1880,6 +1880,12 @@ void bdg_diag_late(void)
 		mtk_spi_read(0x0000d00c), mtk_spi_read(0x0000d220),
 		mtk_spi_read(0x0000d200), mtk_spi_read(0x0000d240),
 		mtk_spi_read(0x0000d260), mtk_spi_read(0x0000d280));
+	pr_info("[bdg_late_ctl] lccon=0x%x ld0con=0x%x com=0x%x shd=0x%x resync=0x%x\n",
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_LCCON),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_LD0CON),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_COM_CON),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_SHADOW_DEBUG),
+		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_RESYNC_CON));
 }
 
 int bdg_tx_clr_sta(enum DISP_BDG_ENUM module, void *cmdq)
@@ -4857,6 +4863,12 @@ void bdg_first_init(void)
 		mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_PLL_CON1),
 		mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_PLL_PWR),
 		mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_SW_CTRL_CON4));
+			pr_info("[bdg_lk_ctl] lccon=0x%x ld0con=0x%x com=0x%x shd=0x%x resync=0x%x\n",
+				mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_LCCON),
+				mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_LD0CON),
+				mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_COM_CON),
+				mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_SHADOW_DEBUG),
+				mtk_spi_read((unsigned long)&TX_REG[0]->DSI_RESYNC_CON));
 
 	DSI_OUTREGBIT(NULL, struct GPIO_MODE1_REG, GPIO->GPIO_MODE1, GPIO12, 1);
 	output_debug_signal();
