@@ -1044,6 +1044,10 @@ void DSI_Config_VDO_Timing_with_DSC(enum DISP_MODULE_ENUM module,
 			break;
 		}
 		t_hfp = ap_tx_total_word_cnt - ap_tx_total_word_cnt_no_hfp_wc;
+		pr_info("[ap_bdg_line] ps_wc=%u lc=%u ratio=%u total=%u no_hfp=%u t_hfp=%d phy=%u\n",
+			ps_wc, get_bdg_line_cycle(), get_bdg_rxtx_ratio(),
+			ap_tx_total_word_cnt, ap_tx_total_word_cnt_no_hfp_wc,
+			(int)t_hfp, data_phy_cycle);
 		DISPINFO(
 			"[DISP]-kernel-%s, ps_wc=%d, get_bdg_line_cycle=%d, ap_tx_total_word_cnt=%d, data_phy_cycle=%d, ap_tx_total_word_cnt_no_hfp_wc=%d\n",
 			__func__, ps_wc, get_bdg_line_cycle(), ap_tx_total_word_cnt,

@@ -5263,7 +5263,15 @@ int primary_display_resume(void)
 	if (bdg_is_bdg_connected() == 1 && get_mt6382_init()) {
 		extern void bdg_diag_late(void);
 		bdg_diag_late();
-		DSI_DumpRegisters(DISP_MODULE_DSI0, 1);
+		pr_info("[ap_dsi] r00=%x/%x/%x/%x r10=%x/%x/%x/%x r20=%x/%x/%x/%x dbg=%x/%x/%x\n",
+			INREG32(DISPSYS_DSI0_BASE + 0x00), INREG32(DISPSYS_DSI0_BASE + 0x04),
+			INREG32(DISPSYS_DSI0_BASE + 0x08), INREG32(DISPSYS_DSI0_BASE + 0x0c),
+			INREG32(DISPSYS_DSI0_BASE + 0x10), INREG32(DISPSYS_DSI0_BASE + 0x14),
+			INREG32(DISPSYS_DSI0_BASE + 0x18), INREG32(DISPSYS_DSI0_BASE + 0x1c),
+			INREG32(DISPSYS_DSI0_BASE + 0x20), INREG32(DISPSYS_DSI0_BASE + 0x24),
+			INREG32(DISPSYS_DSI0_BASE + 0x28), INREG32(DISPSYS_DSI0_BASE + 0x2c),
+			INREG32(DISPSYS_DSI0_BASE + 0x164), INREG32(DISPSYS_DSI0_BASE + 0x168),
+			INREG32(DISPSYS_DSI0_BASE + 0x16c));
 	}
 	mmprofile_log_ex(ddp_mmp_get_events()->primary_resume,
 		MMPROFILE_FLAG_PULSE, 0, 9);
