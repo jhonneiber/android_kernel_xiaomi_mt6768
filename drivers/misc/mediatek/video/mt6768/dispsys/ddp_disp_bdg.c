@@ -1813,9 +1813,6 @@ int bdg_tx_start(enum DISP_BDG_ENUM module, void *cmdq)
 				TX_REG[i]->DSI_TX_START, DSI_TX_START, 1);
 	}
 		if (cmdq == NULL && DSI2_REG && TX_REG[0] && mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON) != 0) {
-		mtk_spi_write((unsigned long)MIPI_TX_REG + 0x14c, 0x00000100);
-		mtk_spi_write((unsigned long)MIPI_TX_REG + 0x18c, 0x00000000);
-		mtk_spi_write((unsigned long)MIPI_TX_REG + 0x194, 0x00000000);
 	}
 	if (cmdq == NULL && mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON) != 0)
 		pr_info("[bdg_diag] mode=0x%x txrx=0x%x pscon=0x%x start=0x%x intsta=0x%x dbg7=0x%x\n",
@@ -1905,6 +1902,14 @@ void bdg_diag_late(void)
 		mtk_spi_read(0x0000d00c), mtk_spi_read(0x0000d220),
 		mtk_spi_read(0x0000d200), mtk_spi_read(0x0000d240),
 		mtk_spi_read(0x0000d260), mtk_spi_read(0x0000d280));
+	{
+		u32 a1 = mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_STATE_DBG7);
+		u32 b1 = mtk_spi_read((unsigned long)TX_REG[0] + 0x1d4);
+		msleep(50);
+		pr_info("[bdg_alive] dbg7=%x->%x c1d4=%x->%x\n",
+			a1, mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_STATE_DBG7),
+			b1, mtk_spi_read((unsigned long)TX_REG[0] + 0x1d4));
+	}
 	pr_info("[bdg_late_ctl] lccon=0x%x ld0con=0x%x com=0x%x shd=0x%x resync=0x%x\n",
 		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_LCCON),
 		mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_LD0CON),

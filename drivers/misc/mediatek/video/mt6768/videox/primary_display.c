@@ -5263,6 +5263,7 @@ int primary_display_resume(void)
 	if (bdg_is_bdg_connected() == 1 && get_mt6382_init()) {
 		extern void bdg_diag_late(void);
 		bdg_diag_late();
+		DSI_DumpRegisters(DISP_MODULE_DSI0, 1);
 	}
 	mmprofile_log_ex(ddp_mmp_get_events()->primary_resume,
 		MMPROFILE_FLAG_PULSE, 0, 9);
