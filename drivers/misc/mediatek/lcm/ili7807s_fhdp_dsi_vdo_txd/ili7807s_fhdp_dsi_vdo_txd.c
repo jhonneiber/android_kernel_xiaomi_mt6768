@@ -587,34 +587,19 @@ static void lcm_init_power(void)
 	display_bias_enable();
 }
 
-static int r83_keep_lk = 1;
-
 static void lcm_suspend_power(void)
 {
-	if (r83_keep_lk) {
-		pr_info("[ili7807_diag] r83 skip suspend_power\n");
-		return;
-	}
 	display_bias_disable();
 }
 
 static void lcm_resume_power(void)
 {
-	if (r83_keep_lk) {
-		pr_info("[ili7807_diag] r83 skip resume_power\n");
-		return;
-	}
 	SET_RESET_PIN(0);
 	display_bias_enable();
 }
 
 static void lcm_init(void)
 {
-	if (r83_keep_lk) {
-		r83_keep_lk = 0;
-		pr_info("[ili7807_diag] r83 keep lk_a panel init\n");
-		return;
-	}
 	SET_RESET_PIN(0);
 	MDELAY(5);
 	SET_RESET_PIN(1);
@@ -633,10 +618,6 @@ static void lcm_init(void)
 
 static void lcm_suspend(void)
 {
-	if (r83_keep_lk) {
-		pr_info("[ili7807_diag] r83 skip suspend\n");
-		return;
-	}
 	push_table(NULL, lcm_suspend_setting,
 		   sizeof(lcm_suspend_setting) / sizeof(struct LCM_setting_table), 1);
 	SET_RESET_PIN(0);
