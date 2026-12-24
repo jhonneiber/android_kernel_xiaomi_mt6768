@@ -605,20 +605,20 @@ int disp_pwm_set_backlight_cmdq(enum disp_pwm_id_t id,
 		reg_base = pwm_get_reg_base(id);
 
 		if (level_1024 > 0) {
-			DISP_REG_MASK(cmdq, reg_base + DISP_PWM_CON_1_OFF,
+			DISP_REG_MASK(NULL, reg_base + DISP_PWM_CON_1_OFF,
 				level_1024 << 16, 0x3fff << 16);
 
 			disp_pwm_set_enabled(cmdq, id, 1);
 		} else {
 			/* Avoid to set 0 */
-			DISP_REG_MASK(cmdq, reg_base + DISP_PWM_CON_1_OFF,
+			DISP_REG_MASK(NULL, reg_base + DISP_PWM_CON_1_OFF,
 				1 << 16, 0x1fff << 16);
 			/* To save power */
 			disp_pwm_set_enabled(cmdq, id, 0);
 		}
 
-		DISP_REG_MASK(cmdq, reg_base + DISP_PWM_COMMIT_OFF, 1, ~0);
-		DISP_REG_MASK(cmdq, reg_base + DISP_PWM_COMMIT_OFF, 0, ~0);
+		DISP_REG_MASK(NULL, reg_base + DISP_PWM_COMMIT_OFF, 1, ~0);
+		DISP_REG_MASK(NULL, reg_base + DISP_PWM_COMMIT_OFF, 0, ~0);
 		if (old_pwm == 0 || level_1024 == 0 || abs_diff > 64) {
 			pr_info("[pwm_diag] cmdq=%d lvl=%d old=%d mode=%d base=0x%lx en=0x%x con0=0x%x con1=0x%x\n",
 				cmdq ? 1 : 0, level_1024, old_pwm, g_pwm_led_mode, reg_base,
