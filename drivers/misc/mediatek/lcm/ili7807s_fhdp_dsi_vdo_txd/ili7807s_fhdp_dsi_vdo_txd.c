@@ -89,6 +89,7 @@ static struct LCM_setting_table init_setting_vdo[] = {
 	{0x34, 1, {0x07} },
 	{0x35, 1, {0x11} },
 	{0x36, 1, {0x10} },
+	{0x36, 1, {0x10} },
 	{0x37, 1, {0x13} },
 	{0x38, 1, {0x12} },
 	{0x39, 1, {0x07} },
@@ -438,6 +439,7 @@ static struct LCM_setting_table init_setting_vdo[] = {
 	{0x29, 0, {} },
 	{REGFLAG_DELAY, 20, {} },
 	{0x35, 1, {0x00} },
+	{REGFLAG_DELAY, 5, {} },
 };
 
 static void push_table(void *cmdq, struct LCM_setting_table *table,
@@ -478,19 +480,19 @@ static void lcm_dfps_int(struct LCM_DSI_PARAMS *dsi)
 	dsi->dfps_default_fps = 9000;
 	dsi->dfps_def_vact_tim_fps = 9000;
 
-	/* 60Hz */
+	/* 90Hz (stock [0]) */
 	dfps_params[0].level = DFPS_LEVEL0;
-	dfps_params[0].fps = 6000;
+	dfps_params[0].fps = 9000;
 	dfps_params[0].vact_timing_fps = 9000;
-	dfps_params[0].vertical_frontporch = 1290;
-	dfps_params[0].vertical_frontporch_for_low_power = 2466;
+	dfps_params[0].vertical_frontporch = 40;
+	dfps_params[0].vertical_frontporch_for_low_power = 0;
 
-	/* 90Hz */
+	/* 60Hz (stock [1]) */
 	dfps_params[1].level = DFPS_LEVEL1;
-	dfps_params[1].fps = 9000;
+	dfps_params[1].fps = 6000;
 	dfps_params[1].vact_timing_fps = 9000;
-	dfps_params[1].vertical_frontporch = 40;
-	dfps_params[1].vertical_frontporch_for_low_power = 1290;
+	dfps_params[1].vertical_frontporch = 1290;
+	dfps_params[1].vertical_frontporch_for_low_power = 0;
 
 	dsi->dfps_num = 2;
 }

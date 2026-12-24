@@ -2859,8 +2859,8 @@ int bdg_tx_init(enum DISP_BDG_ENUM module,
 	ret |= bdg_tx_set_mode(module, cmdq, CMD_MODE);
 	ret |= bdg_dsi_line_timing_dphy_setting(module, cmdq, tx_params);
 
-	DSI_OUTREG32(cmdq, TX_REG[0]->DSI_TX_INTEN, 0x0);
-	DSI_OUTREG32(cmdq, TX_REG[0]->DSI_TX_SHADOW_DEBUG, 0x0);
+	DSI_OUTREG32(cmdq, TX_REG[0]->DSI_TX_INTEN, 0x1004);
+	DSI_OUTREG32(cmdq, TX_REG[0]->DSI_TX_SHADOW_DEBUG, 0x80005);
 	/* panel init*/
 //	ret |= bdg_lcm_init(pgc->plcm, 1);
 
@@ -4873,7 +4873,8 @@ void output_debug_signal(void)
 	//GPIO Mode
 	mtk_spi_write(0x00007300, 0x77701111);
 #endif
-	mtk_spi_write(0x00007310, 0x11111111);
+	mtk_spi_write(0x00007310, 0x31111111);
+	mtk_spi_write(0x000000a0, 0x00000012);
 
 }
 void bdg_first_init(void)
@@ -4970,7 +4971,7 @@ void bdg_first_init(void)
 	output_debug_signal();
 
 	DSI_OUTREG32(cmdq, TX_REG[0]->DSI_TARGET_NL, 0x7d0);
-	DSI_OUTREG32(cmdq, TX_REG[0]->DSI_TX_SHADOW_DEBUG, 0x0);
+	DSI_OUTREG32(cmdq, TX_REG[0]->DSI_TX_SHADOW_DEBUG, 0x80005);
 	// request eint irq
 	bdg_request_eint_irq();
 
