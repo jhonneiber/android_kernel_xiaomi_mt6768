@@ -132,7 +132,6 @@ int ksu_handle_sys_reboot(int magic1, int magic2, unsigned int cmd,
 #endif
 
 	// Check if this is a request to install KSU fd
-	pr_info("ksu: sys_reboot magic1=0x%x magic2=0x%x pid=%d\n", magic1, magic2, current->pid);
 	if (magic2 == KSU_INSTALL_MAGIC2) {
 		struct ksu_install_fd_tw *tw;
 
