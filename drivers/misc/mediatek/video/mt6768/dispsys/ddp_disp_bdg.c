@@ -1745,8 +1745,7 @@ int bdg_tx_set_mode(enum DISP_BDG_ENUM module,
 		DSI_OUTREGBIT(cmdq, struct MIPI_RX_POST_CTRL_REG,
 			DISPSYS_REG->MIPI_RX_POST_CTRL, MIPI_RX_MODE_SEL, 0);
 	else
-		DSI_OUTREGBIT(cmdq, struct MIPI_RX_POST_CTRL_REG,
-			DISPSYS_REG->MIPI_RX_POST_CTRL, MIPI_RX_MODE_SEL, 1);
+		DSI_OUTREG32(cmdq, DISPSYS_REG->MIPI_RX_POST_CTRL, 0x101);
 
 	return 0;
 }
@@ -5046,8 +5045,7 @@ int bdg_common_init(enum DISP_BDG_ENUM module,
 		DSI_OUTREGBIT(cmdq, struct MIPI_RX_POST_CTRL_REG,
 				DISPSYS_REG->MIPI_RX_POST_CTRL, MIPI_RX_MODE_SEL, 0);
 	} else
-		DSI_OUTREGBIT(cmdq, struct MIPI_RX_POST_CTRL_REG,
-			DISPSYS_REG->MIPI_RX_POST_CTRL, MIPI_RX_MODE_SEL, 1);
+		DSI_OUTREG32(cmdq, DISPSYS_REG->MIPI_RX_POST_CTRL, 0x101);
 
 	// RDMA setting
 	DSI_OUTREG32(cmdq, RDMA_REG->DISP_RDMA_SIZE_CON_0,
@@ -5203,8 +5201,7 @@ int bdg_common_init_for_rx_pat(enum DISP_BDG_ENUM module,
 		DSI_OUTREGBIT(cmdq, struct MIPI_RX_POST_CTRL_REG,
 				DISPSYS_REG->MIPI_RX_POST_CTRL, MIPI_RX_MODE_SEL, 0);
 	} else
-		DSI_OUTREGBIT(cmdq, struct MIPI_RX_POST_CTRL_REG,
-			DISPSYS_REG->MIPI_RX_POST_CTRL, MIPI_RX_MODE_SEL, 1);
+		DSI_OUTREG32(cmdq, DISPSYS_REG->MIPI_RX_POST_CTRL, 0x101);
 
 	// RDMA setting
 	DSI_OUTREG32(cmdq, RDMA_REG->DISP_RDMA_SIZE_CON_0,
@@ -5412,7 +5409,9 @@ void bdg_request_eint_irq(void)
 	bdg_eint_irq = irq_of_parse_and_map(node, 0);
 	DISPMSG("%s, mt6382 EINT irq number: (%d)\n", __func__, bdg_eint_irq);
 
-	// register irq thread handler
+	INIT_WORK(&bdg_eint_work, bdg_eint_work_thread);
+
+	// register irq thread handler (request_threaded_irq already enables it)
 	if (request_threaded_irq(bdg_eint_irq, NULL/*dbg_eint_irq_handler*/,
 				bdg_eint_thread_handler, IRQF_TRIGGER_RISING | IRQF_ONESHOT,
 				"MT6382_EINT", NULL)) {
@@ -5421,11 +5420,6 @@ void bdg_request_eint_irq(void)
 	}
 
 	irq_already_requested = true;
-
-	// enable irq
-	INIT_WORK(&bdg_eint_work, bdg_eint_work_thread);
-
-	enable_irq(bdg_eint_irq);
 }
 
 void bdg_dsi_mipi_clk_change(enum DISP_BDG_ENUM module, void *handle, int clk)
