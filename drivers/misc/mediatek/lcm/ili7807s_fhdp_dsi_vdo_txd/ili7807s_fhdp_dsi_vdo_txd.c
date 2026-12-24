@@ -476,7 +476,7 @@ static void lcm_dfps_int(struct LCM_DSI_PARAMS *dsi)
 {
 	struct dfps_info *dfps_params = dsi->dfps_params;
 
-	dsi->dfps_enable = 1;
+	dsi->dfps_enable = 0;
 	dsi->dfps_default_fps = 9000;
 	dsi->dfps_def_vact_tim_fps = 9000;
 
