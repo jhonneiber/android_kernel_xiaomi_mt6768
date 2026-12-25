@@ -4529,7 +4529,8 @@ static int mtk_charger_probe(struct platform_device *pdev)
 		chr_err("%s: get power supply failed\n", __func__);
 	}
 
-	if (info->chg1_consumer != NULL &&
+	/* x6831: keep rt9471 power path enabled in System mode */
+	if (0 && info->chg1_consumer != NULL &&
 	    boot_mode != KERNEL_POWER_OFF_CHARGING_BOOT &&
 	    boot_mode != LOW_POWER_OFF_CHARGING_BOOT)
 		charger_manager_force_disable_power_path(
