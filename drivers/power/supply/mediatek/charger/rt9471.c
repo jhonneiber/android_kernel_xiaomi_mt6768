@@ -1405,14 +1405,13 @@ static int rt9471_detach_irq_handler(struct rt9471_chip *chip)
 	complete(&chip->aicc_done);
 	complete(&chip->pe_done);
 #ifdef CONFIG_MTK_EXTERNAL_CHARGER_TYPE_DETECT
-#ifndef CONFIG_TCPC_CLASS
+	/* x6831: always run rt9471 BC1.2 detach since rt1711h fails I2C (-121) */
 	if (chip->dev_id != RT9470D_DEVID && chip->dev_id != RT9471D_DEVID)
 		goto out;
 	mutex_lock(&chip->bc12_lock);
 	atomic_set(&chip->vbus_gd, false);
 	rt9471_bc12_postprocess(chip);
 	mutex_unlock(&chip->bc12_lock);
-#endif /* CONFIG_TCPC_CLASS */
 #endif /* CONFIG_MTK_EXTERNAL_CHARGER_TYPE_DETECT */
 out:
 	return 0;
@@ -1563,14 +1562,13 @@ static int rt9471_vbus_gd_irq_handler(struct rt9471_chip *chip)
 	noti->vbusov_stat = false;
 	charger_dev_notify(chip->chg_dev, CHARGER_DEV_NOTIFY_VBUS_OVP);
 #ifdef CONFIG_MTK_EXTERNAL_CHARGER_TYPE_DETECT
-#ifndef CONFIG_TCPC_CLASS
+	/* x6831: always run rt9471 BC1.2 attach since rt1711h fails I2C (-121) */
 	if (chip->dev_id != RT9470D_DEVID && chip->dev_id != RT9471D_DEVID)
 		goto out;
 	mutex_lock(&chip->bc12_lock);
 	atomic_set(&chip->vbus_gd, true);
 	rt9471_bc12_preprocess(chip);
 	mutex_unlock(&chip->bc12_lock);
-#endif /* CONFIG_TCPC_CLASS */
 #endif /* CONFIG_MTK_EXTERNAL_CHARGER_TYPE_DETECT */
 out:
 	return 0;
