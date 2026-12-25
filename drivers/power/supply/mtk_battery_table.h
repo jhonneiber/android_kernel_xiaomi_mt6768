@@ -438,7 +438,7 @@ int g_temperature[MAX_TABLE] = {
 #define RBAT_PULL_UP_R             61900
 #endif
 
-#define RBAT_PULL_UP_VOLT          1800
+#define RBAT_PULL_UP_VOLT          2800
 
 #define BIF_NTC_R 16000
 
