@@ -7,6 +7,8 @@
 #include <linux/of.h>
 #include <linux/of_address.h>
 #include <linux/of_irq.h>
+#include <linux/device.h>
+#include <linux/workqueue.h>
 #ifdef CONFIG_MTK_PMIC_NEW_ARCH
 #include <mt-plat/upmu_common.h>
 #endif
@@ -197,12 +199,74 @@ void kpd_pmic_rstkey_hal(unsigned long pressed)
 	}
 }
 
+/*
+ * Power-off charging: the charger UI reboots if it still sees KEY_POWER held
+ * 2s after reading the press. Waking the panel blocks it for about 3s, so a
+ * short tap was taken as a long press. In that boot mode only, hold the press
+ * back: a tap is sent as press + release in one packet, so the release is
+ * already queued, and a real hold is sent after KPD_KPOC_HOLD_MS.
+ */
+#define KPD_KPOC_HOLD_MS	1500
+
+#ifdef CONFIG_PM_SLEEP
+extern struct wakeup_source *kpd_suspend_lock;
+#endif
+
+static bool kpd_in_charger_mode(void)
+{
+	struct device_node *np;
+	const u32 *tag;
+	bool ret = false;
+	int len = 0;
+
+	np = of_find_node_by_path("/chosen");
+	if (!np)
+		np = of_find_node_by_path("/chosen@0");
+	if (!np)
+		return false;
+
+	/* atag,boot is { size, tag, bootmode, boottype } in CPU order */
+	tag = of_get_property(np, "atag,boot", &len);
+	if (tag && len >= 3 * sizeof(u32))
+		ret = tag[2] == KERNEL_POWER_OFF_CHARGING_BOOT ||
+		      tag[2] == LOW_POWER_OFF_CHARGING_BOOT;
+	of_node_put(np);
+	return ret;
+}
+
+static void kpd_kpoc_hold_func(struct work_struct *work)
+{
+	input_report_key(kpd_input_dev, kpd_dts_data.kpd_sw_pwrkey, 1);
+	input_sync(kpd_input_dev);
+}
+
+static DECLARE_DELAYED_WORK(kpd_kpoc_hold_work, kpd_kpoc_hold_func);
+
+/* Called from the PMIC threaded IRQ, so it may sleep */
 void kpd_pmic_pwrkey_hal(unsigned long pressed)
 {
-	input_report_key(kpd_input_dev, kpd_dts_data.kpd_sw_pwrkey, pressed);
-	input_sync(kpd_input_dev);
+	unsigned int code = kpd_dts_data.kpd_sw_pwrkey;
+
 	kpd_print(KPD_SAY "(%s) HW keycode =%d using PMIC\n",
-	       pressed ? "pressed" : "released", kpd_dts_data.kpd_sw_pwrkey);
+	       pressed ? "pressed" : "released", code);
+
+	if (kpd_in_charger_mode()) {
+		if (pressed) {
+#ifdef CONFIG_PM_SLEEP
+			/* do not suspend while the press is held back */
+			__pm_wakeup_event(kpd_suspend_lock, 3000);
+#endif
+			schedule_delayed_work(&kpd_kpoc_hold_work,
+				msecs_to_jiffies(KPD_KPOC_HOLD_MS));
+			return;
+		}
+		/* still pending means it was a tap */
+		if (cancel_delayed_work_sync(&kpd_kpoc_hold_work))
+			input_report_key(kpd_input_dev, code, 1);
+	}
+
+	input_report_key(kpd_input_dev, code, pressed);
+	input_sync(kpd_input_dev);
 }
 
 static int mrdump_eint_state;
