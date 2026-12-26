@@ -248,6 +248,10 @@ static int ff_power_on(ff_context_t *ff_ctx, bool on)
 
 static void ff_spi_mode_enable(ff_context_t *ff_ctx, u8 bonoff)
 {
+    /* tran_fp has no SPI pin states; the TEE owns the bus pins */
+    if (ff_ctx->tran_dev)
+        return;
+
     if (!ff_ctx->pinctrl) {
         FF_LOGE("ff_spi_mode_enable Cannot find pinctrl");
         return;
@@ -269,7 +273,8 @@ static int ff_set_spiclk(ff_context_t *ff_ctx, bool enable)
 {
     FF_LOGD("'%s' enter.", __func__);
 /*#ifdef CONFIG_FINGERPRINT_FOCALTECH_SPI_SUPPORT    */
-    if (ff_ctx && ff_ctx->b_spiclk && ff_ctx->spi && ff_ctx->b_power_on) {
+    if (ff_ctx && ff_ctx->b_spiclk && ff_ctx->spi &&
+            (ff_ctx->b_power_on || ff_ctx->b_power_always_on)) {
         FF_LOGD("set spi clock:%d->%d", ff_ctx->b_spiclk_enabled, enable);
         if (!ff_ctx->b_spiclk_enabled && enable) {
             ff_spi_mode_enable(ff_ctx, 1);
@@ -1012,14 +1017,16 @@ static int ff_init_pins(ff_context_t *ff_ctx)
     FF_LOGD("'%s' enter.", __func__);
     if (ff_ctx->b_use_pinctrl) {
         /*get pinctrl from DTS*/
-        ff_ctx->pinctrl = devm_pinctrl_get(&ff_ctx->pdev->dev);
+        ff_ctx->pinctrl = devm_pinctrl_get(ff_ctx->tran_dev ?
+                ff_ctx->tran_dev : &ff_ctx->pdev->dev);
         if (IS_ERR_OR_NULL(ff_ctx->pinctrl)) {
             ret = PTR_ERR(ff_ctx->pinctrl);
             FF_LOGE("Failed to get pinctrl, please check dts,ret=%d", ret);
             return ret;
         }
 
-        ff_ctx->pins_reset_low = pinctrl_lookup_state(ff_ctx->pinctrl, "ff_pins_reset_low");
+        ff_ctx->pins_reset_low = pinctrl_lookup_state(ff_ctx->pinctrl,
+                ff_ctx->tran_dev ? "tran_fp_reset_low" : "ff_pins_reset_low");
         if (IS_ERR_OR_NULL(ff_ctx->pins_reset_low)) {
             ret = PTR_ERR(ff_ctx->pins_reset_low);
             FF_LOGE("ff_pins_reset_low not found,ret=%d", ret);
@@ -1027,7 +1034,8 @@ static int ff_init_pins(ff_context_t *ff_ctx)
             return ret;
         }
 
-        ff_ctx->pins_reset_high = pinctrl_lookup_state(ff_ctx->pinctrl, "ff_pins_reset_high");
+        ff_ctx->pins_reset_high = pinctrl_lookup_state(ff_ctx->pinctrl,
+                ff_ctx->tran_dev ? "tran_fp_reset_high" : "ff_pins_reset_high");
         if (IS_ERR_OR_NULL(ff_ctx->pins_reset_high)) {
             ret = PTR_ERR(ff_ctx->pins_reset_high);
             FF_LOGE("ff_pins_reset_high not found,ret=%d", ret);
@@ -1036,7 +1044,8 @@ static int ff_init_pins(ff_context_t *ff_ctx)
             return ret;
         }
 
-        ff_ctx->pins_irq_as_int = pinctrl_lookup_state(ff_ctx->pinctrl, "ff_pins_irq_as_int");
+        ff_ctx->pins_irq_as_int = pinctrl_lookup_state(ff_ctx->pinctrl,
+                ff_ctx->tran_dev ? "tran_fp_pin_irq" : "ff_pins_irq_as_int");
         if (IS_ERR_OR_NULL(ff_ctx->pins_irq_as_int)) {
             ret = PTR_ERR(ff_ctx->pins_irq_as_int);
             FF_LOGE("ff_pins_irq_as_int not found,ret=%d", ret);
@@ -1046,6 +1055,8 @@ static int ff_init_pins(ff_context_t *ff_ctx)
             return ret;
         }
 
+        if (ff_ctx->tran_dev)
+            pinctrl_select_state(ff_ctx->pinctrl, ff_ctx->pins_irq_as_int);
         FF_LOGI("get irq-reset-power pinctrl success");
     } else {
         /* request irq gpio */

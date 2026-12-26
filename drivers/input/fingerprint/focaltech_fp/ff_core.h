@@ -152,6 +152,8 @@ typedef struct {
     bool b_ree;
     bool b_spiclk;
     bool b_spiclk_enabled;
+    /* Transsion "tran_fp" SPI node from the stock dtbo, which owns the pins */
+    struct device *tran_dev;
 } ff_context_t;
 
 

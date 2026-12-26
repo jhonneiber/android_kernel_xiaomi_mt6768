@@ -11,6 +11,10 @@
 #include <linux/ioctl.h>
 #include <linux/uaccess.h>
 #include <linux/of.h>
+#include <linux/gpio.h>
+#include <linux/of.h>
+#include <linux/of_device.h>
+#include <linux/of_gpio.h>
 #include "ff_log.h"
 #include "ff_core.h"
 
@@ -395,8 +399,32 @@ static int ff_spi_probe(struct spi_device *spi)
     ff_context_t *ff_ctx = g_ff_ctx;
 
     FF_LOGI("'%s' enter.", __func__);
+    if (!ff_ctx)
+        return -EPROBE_DEFER;
     ff_ctx->spi = spi;
     ff_ctx->b_spiclk_enabled = 0;
+
+    if (spi->dev.of_node &&
+            of_device_is_compatible(spi->dev.of_node, "tran_fp")) {
+        struct device_node *np = spi->dev.of_node;
+        int pwr = of_get_named_gpio(np, "tran,gpio_pwr-std", 0);
+
+        ff_ctx->tran_dev = &spi->dev;
+        ff_ctx->irq_gpio = of_get_named_gpio(np, "irq-gpio-std", 0);
+        ff_ctx->b_use_pinctrl = true;
+        ff_ctx->b_spiclk = true;
+        ff_ctx->feature.fbs_spiclk = true;
+
+        /* sensor supply stays on, as there is no pinctrl state for it */
+        if (gpio_is_valid(pwr) &&
+                !devm_gpio_request_one(&spi->dev, pwr, GPIOF_OUT_INIT_HIGH,
+                                       "ff_tran_pwr")) {
+            ff_ctx->b_power_always_on = true;
+            ff_ctx->feature.fbs_power_const = true;
+        }
+        FF_LOGI("tran_fp pins: irq gpio %d, power gpio %d",
+                ff_ctx->irq_gpio, pwr);
+    }
 
 #ifdef FF_SPI_PINCTRL
     /*set SPI pinctrl*/
@@ -477,6 +505,7 @@ static const struct of_device_id ff_spi_dt_match[] = {
     {.compatible = "focaltech,fpspi", },
     {.compatible = "tran,tran_fp", },
     {.compatible = "mediatek,tran_fp", },
+    {.compatible = "tran_fp", },
     {},
 };
 MODULE_DEVICE_TABLE(of, ff_spi_dt_match);
