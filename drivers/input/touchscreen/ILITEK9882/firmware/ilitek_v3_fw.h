@@ -11,8 +11,9 @@
 #define DEF_FW_FILP_PATH		"/sdcard/ILITEK_FW"
 #define DEF_INI_REQUEST_PATH		"mp.ini"
 #define DEF_FW_REQUEST_PATH		"ILITEK_FW.hex"
+/* No ILI fallback array: ilitek_v3_hostdl.c falls back to a built-in hex */
 static unsigned char CTPM_FW_DEF[] = {
-	#include "9882N_MTK_90Hz_V0x00.0x00_AP_0x01_MP_0x01_SPI_SLAVE20200818.ili"
+	0xFF,
 };
 
 #define CSOT_INI_NAME_PATH		"/sdcard/mp_csot.ini"
