@@ -17,6 +17,35 @@
 #include <linux/of_gpio.h>
 #include "ff_log.h"
 #include "ff_core.h"
+#include <linux/init.h>
+#include <linux/kobject.h>
+#include <linux/sysfs.h>
+
+/*
+ * The stock fingerprint HAL reads /sys/kernel/tran_fp/vendor_name to pick
+ * its sensor library. "focaltech_tee" is the value read on the stock kernel.
+ */
+static ssize_t vendor_name_show(struct kobject *kobj,
+        struct kobj_attribute *attr, char *buf)
+{
+    return scnprintf(buf, PAGE_SIZE, "focaltech_tee\n");
+}
+
+static struct kobj_attribute vendor_name_attr = __ATTR_RO(vendor_name);
+
+static int __init ff_tran_sysfs_init(void)
+{
+    struct kobject *kobj = kobject_create_and_add("tran_fp", kernel_kobj);
+
+    if (!kobj)
+        return -ENOMEM;
+    if (sysfs_create_file(kobj, &vendor_name_attr.attr)) {
+        kobject_put(kobj);
+        return -ENOMEM;
+    }
+    return 0;
+}
+late_initcall(ff_tran_sysfs_init);
 
 /*****************************************************************************
 * Private constant and macro definitions using #define
