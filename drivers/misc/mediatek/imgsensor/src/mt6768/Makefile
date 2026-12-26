@@ -33,7 +33,8 @@ endif
 endef
 
 
-$(foreach drv,$(subst $\",,$(CONFIG_CUSTOM_KERNEL_IMGSENSOR)),$(eval $(call FILTER_DRV,$(drv))))
+# ov8856ff_mipi_raw reuses the ov8856_mipi_raw driver: it has no directory
+$(foreach drv,$(filter-out ov8856ff_mipi_raw,$(subst $\",,$(CONFIG_CUSTOM_KERNEL_IMGSENSOR))),$(eval $(call FILTER_DRV,$(drv))))
 
 ifneq ($(common_drv),)
 $(info imgsensor drv by common $(common_drv))
