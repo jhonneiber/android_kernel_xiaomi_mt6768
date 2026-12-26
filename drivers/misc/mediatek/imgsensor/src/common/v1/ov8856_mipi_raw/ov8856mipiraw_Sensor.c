@@ -142,7 +142,7 @@ static struct imgsensor_info_struct imgsensor_info = {
 
 
 static struct imgsensor_struct imgsensor = {
-	.mirror = IMAGE_NORMAL,			/*mirrorflip information*/
+	.mirror = IMAGE_HV_MIRROR,			/*mirrorflip information*/
 	.sensor_mode = IMGSENSOR_MODE_INIT,
 	.shutter = 0x4C00,			/*current shutter*/
 	.gain = 0x200,				/*current gain*/
