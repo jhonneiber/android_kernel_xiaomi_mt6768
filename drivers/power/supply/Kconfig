@@ -888,4 +888,9 @@ source "drivers/power/supply/mediatek/battery/Kconfig"
 source "drivers/power/supply/mediatek/charger/Kconfig"
 endif
 
+config X6831_RFC_PROBE
+	bool "X6831 rfc_ta adapter read-only test"
+	depends on I2C && PINCTRL && OF
+	select CRC8
+
 endif # POWER_SUPPLY
