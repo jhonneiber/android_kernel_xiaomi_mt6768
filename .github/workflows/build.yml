@@ -60,12 +60,77 @@ jobs:
           restore-keys: |
             ccache-x6831-
 
+      - name: Replace KernelSU-Next with FinaSU
+        run: |
+          rm -rf KernelSU-Next drivers/kernelsu
+          sed -i '/kernelsu/d' drivers/Makefile drivers/Kconfig
+          sed -i '/CONFIG_KSU/d' arch/arm64/configs/x6831_defconfig
+          git clone -b kernel-4.19 https://github.com/XiaoMoDian/finasu "$RUNNER_TEMP/FinaSU"
+          git -C "$RUNNER_TEMP/FinaSU" checkout -B kernel-4.19 120dd4da
+          bash "$RUNNER_TEMP/FinaSU/kernel/setup.sh" --dir "$RUNNER_TEMP/FinaSU"
+          python3 - <<'EOF'
+          p='fs/namespace.c'; s=open(p).read()
+          m='SYSCALL_DEFINE2(umount, char __user *, name, int, flags)'
+          assert s.count(m)==1 and 'int path_umount(' not in s
+          s=s.replace(m,'''int path_umount(struct path *path, int flags)
+          {
+          	struct mount *mnt = real_mount(path->mnt);
+          	int retval = -EINVAL;
+
+          	if (flags & ~(MNT_FORCE | MNT_DETACH | MNT_EXPIRE | UMOUNT_NOFOLLOW))
+          		goto out;
+          	if (!may_mount()) {
+          		retval = -EPERM;
+          		goto out;
+          	}
+          	if (path->dentry != path->mnt->mnt_root || !check_mnt(mnt) ||
+          	    (mnt->mnt.mnt_flags & MNT_LOCKED))
+          		goto out;
+          	retval = -EPERM;
+          	if ((flags & MNT_FORCE) && !capable(CAP_SYS_ADMIN))
+          		goto out;
+          	retval = do_umount(mnt, flags);
+          out:
+          	dput(path->dentry);
+          	mntput_no_expire(mnt);
+          	return retval;
+          }
+
+          '''+m)
+          m='long do_mount(const char *dev_name'
+          assert s.count(m)==1
+          s=s.replace(m,'''/* FinaSU only uses this to change mount propagation. */
+          int path_mount(const char *dev_name, struct path *path, const char *type_page,
+          	       unsigned long flags, void *data_page)
+          {
+          	if (!may_mount())
+          		return -EPERM;
+          	if (!(flags & (MS_SHARED | MS_PRIVATE | MS_SLAVE | MS_UNBINDABLE)))
+          		return -EINVAL;
+          	return do_change_type(path, flags);
+          }
+
+          '''+m)
+          open(p,'w').write(s)
+          p='kernel/seccomp.c'; s=open(p).read()
+          m='static void seccomp_init_siginfo('
+          assert s.count(m)==1
+          s=s.replace(m,'''void seccomp_filter_release(struct task_struct *tsk)
+          {
+          	__put_seccomp_filter(tsk->seccomp.filter);
+          }
+
+          '''+m)
+          open(p,'w').write(s)
+          EOF
+
       - name: Configure kernel
         run: |
           export PATH="$HOME/clang/bin:$PATH"
           DEFCONFIG="${{ github.event.inputs.defconfig || 'x6831_defconfig' }}"
           echo "Using defconfig: $DEFCONFIG"
           make O=out ARCH=arm64 "$DEFCONFIG"
+          scripts/config --file out/.config -e KSU -e KPROBES -e KALLSYMS_ALL -e EXT4_FS -e HEADERS_INSTALL -e RD_XZ
 
       - name: Compile kernel
         run: |
@@ -77,6 +142,9 @@ jobs:
           set -o pipefail
           make -j$(nproc) O=out ARCH=arm64 \
             CC="ccache clang" \
+            KSU_EXPECTED_SIZE2=0x02cc \
+            KSU_EXPECTED_HASH2=2d89b50aaf1db013c2b6738f973f48b62ea21a3a8d7216bfec3521065d448458 \
+            KSU_SECOND_SIGNATURE_RELEASE=1 \
             KBUILD_BUILD_USER=Jhonneiber \
             KBUILD_BUILD_HOST=Infinix-X6831 \
             LD=ld.lld \
@@ -186,7 +254,7 @@ jobs:
             echo "- AnyKernel3 ZIP (A/B boot-only) + OrangeFox & TWRP boot.img"
             echo "- EROFS + ZSTD, EXT4/F2FS encryption, exFAT, NTFS, SquashFS"
             echo "- TCP BBR default, SELinux permissive/enforcing toggle (setenforce 0/1)"
-            echo "- KernelSU-Next v3.4.0-legacy (root) + schedutil CPU + Mali Valhall r32p1 GPU + ported X6831 drivers"
+            echo "- FinaSU (root) + schedutil CPU + Mali Valhall r32p1 GPU + ported X6831 drivers"
             echo ""
             echo "**Telegram:** https://t.me/Jhonneiber18"
           } > /tmp/release_notes.md
