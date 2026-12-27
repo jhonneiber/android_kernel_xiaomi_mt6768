@@ -584,6 +584,8 @@ static void lcm_get_params(struct LCM_PARAMS *params)
 #endif
 }
 
+extern bool ili_gesture_enabled(void);
+
 static void lcm_init_power(void)
 {
 	display_bias_enable();
@@ -591,6 +593,9 @@ static void lcm_init_power(void)
 
 static void lcm_suspend_power(void)
 {
+	/* the touch chip shares this power, keep it on for double tap */
+	if (ili_gesture_enabled())
+		return;
 	display_bias_disable();
 }
 
@@ -622,7 +627,8 @@ static void lcm_suspend(void)
 {
 	push_table(NULL, lcm_suspend_setting,
 		   sizeof(lcm_suspend_setting) / sizeof(struct LCM_setting_table), 1);
-	SET_RESET_PIN(0);
+	if (!ili_gesture_enabled())
+		SET_RESET_PIN(0);
 	MDELAY(10);
 }
 

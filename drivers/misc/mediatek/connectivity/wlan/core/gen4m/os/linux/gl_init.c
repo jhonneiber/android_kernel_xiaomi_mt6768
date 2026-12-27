@@ -732,6 +732,9 @@ static struct cfg80211_ops mtk_cfg_ops = {
 	.add_virtual_intf = mtk_cfg_add_iface,
 	.del_virtual_intf = mtk_cfg_del_iface,
 	.change_virtual_intf = mtk_cfg_change_iface,
+#if CFG_SUPPORT_SNIFFER
+	.set_monitor_channel = mtk_cfg_set_monitor_channel,
+#endif
 	.add_key = mtk_cfg_add_key,
 	.get_key = mtk_cfg_get_key,
 	.del_key = mtk_cfg_del_key,
@@ -2042,6 +2045,12 @@ netdev_tx_t wlanHardStartXmit(struct sk_buff *prSkb,
 	ASSERT(prNetDevPrivate->prGlueInfo == prGlueInfo);
 	ucBssIndex = prNetDevPrivate->ucBssIdx;
 
+	/* Ethernet frames must not be sent on a monitor interface */
+	if (prDev->type == ARPHRD_IEEE80211_RADIOTAP) {
+		dev_kfree_skb(prSkb);
+		return NETDEV_TX_OK;
+	}
+
 #if CFG_SUPPORT_PASSPOINT
 	if (prGlueInfo->fgIsDad) {
 		/* kalPrint("[Passpoint R2] Due to ipv4_dad...TX is forbidden\n"
@@ -3018,6 +3027,10 @@ static void wlanCreateWirelessDevice(void)
 #endif /* CFG_SUPPORT_SCHED_SCAN */
 	prWiphy->interface_modes = BIT(NL80211_IFTYPE_STATION) |
 				   BIT(NL80211_IFTYPE_ADHOC);
+#if CFG_SUPPORT_SNIFFER && CFG_ENABLE_UNIFY_WIPHY
+	prWiphy->interface_modes |= BIT(NL80211_IFTYPE_MONITOR);
+	prWiphy->software_iftypes |= BIT(NL80211_IFTYPE_MONITOR);
+#endif
 	prWiphy->bands[KAL_BAND_2GHZ] = &mtk_band_2ghz;
 	/* always assign 5Ghz bands here, if the chip is not support 5Ghz,
 	 *  bands[KAL_BAND_5GHZ] will be assign to NULL
@@ -3460,6 +3473,8 @@ struct wireless_dev *wlanNetCreate(void *pvData,
 			NIC_TX_DESC_AND_PADDING_LENGTH +
 			prChipInfo->txd_append_size;
 		prDevHandler->netdev_ops = &wlan_netdev_ops;
+		/* a reused netdev may still be in monitor mode */
+		prDevHandler->type = ARPHRD_ETHER;
 #ifdef CONFIG_WIRELESS_EXT
 		prDevHandler->wireless_handlers =
 			&wext_handler_def;

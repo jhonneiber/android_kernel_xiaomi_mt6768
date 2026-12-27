@@ -110,7 +110,7 @@
 #define MT_PRESSURE			DISABLE
 #define ENABLE_WQ_ESD			DISABLE
 #define ENABLE_WQ_BAT			DISABLE
-#define ENABLE_GESTURE			DISABLE
+#define ENABLE_GESTURE			ENABLE
 #define REGULATOR_POWER			DISABLE
 #define TP_SUSPEND_PRIO			ENABLE
 #define RESUME_BY_DDI			DISABLE
@@ -146,7 +146,7 @@
 /* Debug messages */
 #define DEBUG_NONE	0
 #define DEBUG_ALL	1
-#define DEBUG_OUTPUT	DEBUG_ALL
+#define DEBUG_OUTPUT	DEBUG_NONE
 
 #define ILI_INFO(fmt, arg...)						\
 ({									\

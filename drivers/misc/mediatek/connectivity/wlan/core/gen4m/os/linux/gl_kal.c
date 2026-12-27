@@ -1309,7 +1309,7 @@ uint32_t kalRxIndicateOnePkt(IN struct GLUE_INFO
 	if (!prNetDev)
 		prNetDev = prGlueInfo->prDevHandler;
 #if CFG_SUPPORT_SNIFFER
-	if (prGlueInfo->fgIsEnableMon)
+	if (prGlueInfo->fgIsEnableMon && prGlueInfo->prMonDevHandler)
 		prNetDev = prGlueInfo->prMonDevHandler;
 #endif
 	if (prNetDev->dev_addr == NULL) {

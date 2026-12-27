@@ -105,6 +105,9 @@ enum {
 };
 static int32_t wlan_mode = WLAN_MODE_HALT;
 static int32_t powered;
+/* Keep the chip and wlan0 alive when userspace switches Wi-Fi off. */
+static bool keep_on = true;
+module_param(keep_on, bool, 0644);
 static int32_t isconcurrent;
 static char *ifname = WLAN_IFACE_NAME;
 static uint32_t driver_loaded;
@@ -470,6 +473,13 @@ ssize_t WIFI_write(struct file *filp, const char __user *buf, size_t count, loff
 				}
 				dev_put(netdev);
 				netdev = NULL;
+			}
+
+			if (keep_on) {
+				WIFI_INFO_FUNC("keep_on set, leaving WIFI powered\n");
+				retval = count;
+				wlan_mode = WLAN_MODE_HALT;
+				goto done;
 			}
 
 #if (CFG_ANDORID_CONNINFRA_SUPPORT == 1)

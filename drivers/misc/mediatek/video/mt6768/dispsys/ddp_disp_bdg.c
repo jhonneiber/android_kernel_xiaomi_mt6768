@@ -1812,62 +1812,6 @@ int bdg_tx_start(enum DISP_BDG_ENUM module, void *cmdq)
 		DSI_OUTREGBIT(cmdq, struct DSI_TX_START_REG,
 				TX_REG[i]->DSI_TX_START, DSI_TX_START, 1);
 	}
-		if (cmdq == NULL && DSI2_REG && TX_REG[0] && mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON) != 0) {
-	}
-	if (cmdq == NULL && mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON) != 0)
-		pr_info("[bdg_diag] mode=0x%x txrx=0x%x pscon=0x%x start=0x%x intsta=0x%x dbg7=0x%x\n",
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON),
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_TXRX_CON),
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PSCON),
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_START),
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_INTSTA),
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_STATE_DBG7));
-	if (cmdq == NULL && mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON) != 0)
-		pr_info("[bdg_diag] phy=%08x/%08x/%08x/%08x size=0x%x vact=%u hsa=%u hbp=%u hfp=%u\n",
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_TIMECON0),
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_TIMECON1),
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_TIMECON2),
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_PHY_TIMECON3),
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_SIZE_CON),
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_VACT_NL),
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_HSA_WC),
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_HBP_WC),
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_HFP_WC));
-	if (cmdq == NULL && mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON) != 0)
-		pr_info("[bdg_diag] rx_int main=%x phyf=%x dsif=%x ddif=%x ipif=%x fifof=%x phy=%x dsi=%x ipi=%x\n",
-			mtk_spi_read(0x0000d00c), mtk_spi_read(0x0000d200),
-			mtk_spi_read(0x0000d220), mtk_spi_read(0x0000d240),
-			mtk_spi_read(0x0000d260), mtk_spi_read(0x0000d280),
-			mtk_spi_read(0x0000d210), mtk_spi_read(0x0000d230),
-			mtk_spi_read(0x0000d270));
-	if (cmdq == NULL && mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_MODE_CON) != 0) {
-		pr_info("[bdg_diag2] vsa=%u vbp=%u vfp=%u dsc=0x%x/%ux%u/m0x%x/cfg0x%x\n",
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_VSA_NL),
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_VBP_NL),
-			mtk_spi_read((unsigned long)&TX_REG[0]->DSI_TX_VFP_NL),
-			mtk_spi_read((unsigned long)&DSC_REG->DISP_DSC_CON),
-			mtk_spi_read((unsigned long)&DSC_REG->DISP_DSC_PIC_W),
-			mtk_spi_read((unsigned long)&DSC_REG->DISP_DSC_PIC_H),
-			mtk_spi_read((unsigned long)&DSC_REG->DISP_DSC_MODE),
-			mtk_spi_read((unsigned long)&DSC_REG->DISP_DSC_CFG));
-		pr_info("[bdg_diag2] rdma=0x%x/0x%x/0x%x mutex=0x%x/0x%x/0x%x cg=0x%x post=0x%x/0x%x\n",
-			mtk_spi_read((unsigned long)&RDMA_REG->DISP_RDMA_GLOBAL_CON),
-			mtk_spi_read((unsigned long)&RDMA_REG->DISP_RDMA_SIZE_CON_0),
-			mtk_spi_read((unsigned long)&RDMA_REG->DISP_RDMA_SIZE_CON_1),
-			mtk_spi_read((unsigned long)&MUTEX_REG->DISP_MUTEX0_EN),
-			mtk_spi_read((unsigned long)&MUTEX_REG->DISP_MUTEX0_MOD0),
-			mtk_spi_read((unsigned long)&MUTEX_REG->DISP_MUTEX0_CTL),
-			mtk_spi_read((unsigned long)&DISPSYS_REG->MMSYS_CG_CON0),
-			mtk_spi_read((unsigned long)&DISPSYS_REG->MIPI_RX_POST_CTRL),
-			mtk_spi_read((unsigned long)&DISPSYS_REG->DDI_POST_CTRL));
-		pr_info("[bdg_ker_phy] lane=0x%x pll0=0x%x pll1=0x%x pwr=0x%x sw4=0x%x\n",
-			mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_LANE_CON),
-			mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_PLL_CON0),
-			mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_PLL_CON1),
-			mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_PLL_PWR),
-			mtk_spi_read((unsigned long)&MIPI_TX_REG->MIPI_TX_SW_CTRL_CON4));
-	}
-
 	return 0;
 }
 
@@ -1893,6 +1837,9 @@ static void r85_save_lk(void)
 
 void bdg_diag_late(void)
 {
+	/* bring-up debug only, it delayed every screen wake */
+	return;
+
 	if (!TX_REG[0])
 		return;
 	msleep(100);

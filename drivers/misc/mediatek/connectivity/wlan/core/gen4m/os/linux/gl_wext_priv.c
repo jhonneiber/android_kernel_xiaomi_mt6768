@@ -11619,6 +11619,11 @@ int priv_driver_set_monitor(IN struct net_device *prNetDev, IN char *pcCommand,
 
 		fgEnable = (ucEnable) ? TRUE : FALSE;
 
+		if (prGlueInfo->prDevHandler->type ==
+		    ARPHRD_IEEE80211_RADIOTAP)
+			return kalSnprintf(pcCommand, i4TotalLen,
+					   "wlan0 is in monitor mode");
+
 		if (prGlueInfo->fgIsEnableMon != fgEnable) {
 			prGlueInfo->fgIsEnableMon = fgEnable;
 			schedule_work(&prGlueInfo->monWork);
@@ -11627,6 +11632,7 @@ int priv_driver_set_monitor(IN struct net_device *prNetDev, IN char *pcCommand,
 		kalMemZero(&rMonitorSetInfo, sizeof(rMonitorSetInfo));
 
 		rMonitorSetInfo.ucEnable = ucEnable;
+		rMonitorSetInfo.ucBand = eBand;
 		rMonitorSetInfo.ucPriChannel = ucPriChannel;
 		rMonitorSetInfo.ucSco = ucSco;
 		rMonitorSetInfo.ucChannelWidth = ucChannelWidth;

@@ -76,6 +76,7 @@ static SOC_ENUM_SINGLE_EXT_DECL(aw87xxx_mode, aw87xxx_mode_function);
 
 extern char *aw87xxx_show_current_profile(int dev_index);
 extern int aw87xxx_set_profile(int dev_index, char *profile);
+extern int aw87xxx_add_codec_controls(void *codec);
 
 static int aw87xxx_mode_get(struct snd_kcontrol *kcontrol,
 			    struct snd_ctl_elem_value *ucontrol,
@@ -566,6 +567,16 @@ static int mt6768_mt6358_init(struct snd_soc_pcm_runtime *rtd)
 	snd_soc_dapm_disable_pin(dapm, EXT_SPK_AMP_W_NAME);
 #ifdef CONFIG_SND_SOC_DSPK_LOL_HP
     snd_soc_dapm_disable_pin(dapm, EXT_RCV_AMP_W_NAME); // ALPS05007528
+#endif
+
+#ifdef CONFIG_SND_SOC_AW87XXX
+	/* the audio HAL selects the amp mode with aw87xxx_profile_switch_N */
+	if (aw87xxx_add_codec_controls(codec_component))
+		dev_err(rtd->card->dev, "%s(), add aw87xxx controls failed\n",
+			__func__);
+	else
+		dev_info(rtd->card->dev, "%s(), aw87xxx controls, amps %d\n",
+			 __func__, aw87xxx_dev_count());
 #endif
 
 	return 0;

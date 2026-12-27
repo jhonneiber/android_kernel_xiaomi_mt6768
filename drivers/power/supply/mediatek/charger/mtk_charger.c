@@ -2638,7 +2638,7 @@ static int mtk_charger_parse_dt(struct charger_manager *info,
 		chr_err("use default JEITA_TEMP_T2_TO_T3_CC:%d\n",
 			info->data.jeita_temp_t2_to_t3_cc);
 	} else {
-		info->data.jeita_temp_t2_to_t3_cc = 2000000;
+		info->data.jeita_temp_t2_to_t3_cc = 3300000;
 	}
 
 	if (of_property_read_u32(np, "jeita_temp_t1_to_t2_cc", &val) >= 0) {

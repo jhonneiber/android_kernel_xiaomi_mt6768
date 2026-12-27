@@ -6614,6 +6614,95 @@ int mtk_cfg_del_iface(struct wiphy *wiphy,
 #endif  /* CFG_ENABLE_WIFI_DIRECT_CFG_80211 */
 }
 
+#if CFG_SUPPORT_SNIFFER
+/* Standard nl80211 monitor mode on wlan0, built on the firmware sniffer. */
+static int mtk_monitor_send(struct GLUE_INFO *prGlueInfo,
+			    struct PARAM_CUSTOM_MONITOR_SET_STRUCT *prInfo)
+{
+	uint32_t u4BufLen = 0;
+
+	if (kalIoctl(prGlueInfo, wlanoidSetMonitor, prInfo, sizeof(*prInfo),
+		     FALSE, FALSE, TRUE, &u4BufLen) != WLAN_STATUS_SUCCESS)
+		return -EIO;
+	return 0;
+}
+
+static int mtk_monitor_switch(struct GLUE_INFO *prGlueInfo,
+			      struct net_device *ndev, u_int8_t fgEnable)
+{
+	struct PARAM_CUSTOM_MONITOR_SET_STRUCT rInfo;
+	int ret;
+
+	/* the radiotap%d interface of the private command is in use */
+	if (fgEnable && prGlueInfo->fgIsEnableMon)
+		return -EBUSY;
+
+	/* the link type may only change while the interface is down */
+	if (netif_running(ndev))
+		return -EBUSY;
+
+	/* channel 1, 20 MHz until set_monitor_channel is called */
+	kalMemZero(&rInfo, sizeof(rInfo));
+	rInfo.ucEnable = fgEnable;
+	rInfo.ucBand = BAND_2G4;
+	rInfo.ucPriChannel = 1;
+	rInfo.ucChannelWidth = (uint8_t) CW_20_40MHZ;
+	rInfo.ucSco = (uint8_t) CHNL_EXT_SCN;
+
+	ret = mtk_monitor_send(prGlueInfo, &rInfo);
+	if (ret)
+		return ret;
+
+	prGlueInfo->fgIsEnableMon = fgEnable;
+	ndev->type = fgEnable ? ARPHRD_IEEE80211_RADIOTAP : ARPHRD_ETHER;
+	return 0;
+}
+
+int mtk_cfg_set_monitor_channel(struct wiphy *wiphy,
+				struct cfg80211_chan_def *chandef)
+{
+	struct PARAM_CUSTOM_MONITOR_SET_STRUCT rInfo;
+	struct GLUE_INFO *prGlueInfo = NULL;
+	uint8_t ucCenter;
+
+	WIPHY_PRIV(wiphy, prGlueInfo);
+	if (!prGlueInfo || prGlueInfo->u4ReadyFlag == 0)
+		return -EFAULT;
+
+	kalMemZero(&rInfo, sizeof(rInfo));
+	rInfo.ucEnable = TRUE;
+	rInfo.ucBand = chandef->chan->band == KAL_BAND_2GHZ ?
+		BAND_2G4 : BAND_5G;
+	rInfo.ucPriChannel = chandef->chan->hw_value;
+	rInfo.ucSco = (uint8_t) CHNL_EXT_SCN;
+	rInfo.ucChannelWidth = (uint8_t) CW_20_40MHZ;
+	ucCenter = ieee80211_frequency_to_channel(chandef->center_freq1);
+
+	switch (chandef->width) {
+	case NL80211_CHAN_WIDTH_20_NOHT:
+	case NL80211_CHAN_WIDTH_20:
+		break;
+	case NL80211_CHAN_WIDTH_40:
+		rInfo.ucSco = chandef->center_freq1 >
+			chandef->chan->center_freq ?
+			(uint8_t) CHNL_EXT_SCA : (uint8_t) CHNL_EXT_SCB;
+		break;
+	case NL80211_CHAN_WIDTH_80:
+		rInfo.ucChannelWidth = (uint8_t) CW_80MHZ;
+		rInfo.ucChannelS1 = ucCenter;
+		break;
+	case NL80211_CHAN_WIDTH_160:
+		rInfo.ucChannelWidth = (uint8_t) CW_160MHZ;
+		rInfo.ucChannelS2 = ucCenter;
+		break;
+	default:
+		return -EOPNOTSUPP;
+	}
+
+	return mtk_monitor_send(prGlueInfo, &rInfo);
+}
+#endif /* CFG_SUPPORT_SNIFFER */
+
 #if KERNEL_VERSION(4, 12, 0) <= CFG80211_VERSION_CODE
 int mtk_cfg_change_iface(struct wiphy *wiphy,
 			 struct net_device *ndev,
@@ -6670,6 +6759,30 @@ int mtk_cfg_change_iface(struct wiphy *wiphy,
 		DBGLOG(REQ, INFO, "ndev type is not changed (%d)\n", type);
 		return 0;
 	}
+
+#if CFG_SUPPORT_SNIFFER
+	if (type == NL80211_IFTYPE_MONITOR) {
+		int ret;
+
+		if (ndev->ieee80211_ptr->iftype != NL80211_IFTYPE_STATION)
+			return -EBUSY;
+		ret = mtk_monitor_switch(prGlueInfo, ndev, TRUE);
+		if (!ret)
+			ndev->ieee80211_ptr->iftype = type;
+		return ret;
+	}
+	if (ndev->ieee80211_ptr->iftype == NL80211_IFTYPE_MONITOR) {
+		int ret;
+
+		if (type != NL80211_IFTYPE_STATION)
+			return -EOPNOTSUPP;
+		ret = mtk_monitor_switch(prGlueInfo, ndev, FALSE);
+		if (ret)
+			return ret;
+		return mtk_cfg80211_change_iface(wiphy, ndev, type, flags,
+						 params);
+	}
+#endif
 
 	netif_carrier_off(ndev);
 	/* stop ap will stop all queue, and kalIndicateStatusAndComplete only do

@@ -500,6 +500,11 @@ struct wireless_dev *mtk_cfg_add_iface(struct wiphy *wiphy,
 #endif
 int mtk_cfg_del_iface(struct wiphy *wiphy,
 		      struct wireless_dev *wdev);
+#if CFG_SUPPORT_SNIFFER
+int mtk_cfg_set_monitor_channel(struct wiphy *wiphy,
+				struct cfg80211_chan_def *chandef);
+#endif
+
 #if KERNEL_VERSION(4, 12, 0) <= CFG80211_VERSION_CODE
 int mtk_cfg_change_iface(struct wiphy *wiphy,
 			 struct net_device *ndev,

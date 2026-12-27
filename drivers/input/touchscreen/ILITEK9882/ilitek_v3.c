@@ -415,6 +415,12 @@ static void ilitek_tddi_wq_init(void)
 #endif
 }
 
+/* asked by the panel driver before it cuts power on screen off */
+bool ili_gesture_enabled(void)
+{
+	return ilits && ilits->gesture;
+}
+
 int ili_sleep_handler(int mode)
 {
 	int ret = 0;

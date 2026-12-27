@@ -136,10 +136,8 @@ static void swchg_select_charging_current_limit(struct charger_manager *info)
 	mutex_lock(&swchgalg->ichg_aicr_access_mutex);
 
 	/*
-	 * X6831: do not run AICL. rt9471_run_aicc() leaves the previous result
-	 * in place when MIVR is not active, so one low reading (550 mA seen)
-	 * stayed until unplug. Stock logs show aicl:-1; MIVR still protects
-	 * a weak adapter.
+	 * X6831: do not run AICL. A low reading (550 mA seen) stays until
+	 * unplug. MIVR still protects a weak adapter.
 	 */
 	pdata->input_current_limit_by_aicl = -1;
 
@@ -282,14 +280,18 @@ static void swchg_select_charging_current_limit(struct charger_manager *info)
 
 		case POWER_SUPPLY_TYPE_USB_DCP:
 		default:
-			pdata->input_current_limit =
-			info->data.ac_charger_input_current;
-			pdata->charging_current_limit = 2000000;
-		break;
+			/* X6831: values seen in stock logs */
+			if (info->battery_temp < 35) {
+				pdata->input_current_limit = 2400000;
+				pdata->charging_current_limit = 3300000;
+			} else {
+				pdata->input_current_limit = 1600000;
+				pdata->charging_current_limit = 3000000;
+			}
+			break;
 		}
-		if (battery_get_bat_voltage() >= 4300)
-			pdata->charging_current_limit = 1000000;
-		if (info->battery_temp >= 35)
+		/* stock was only logged up to 36 C */
+		if (info->battery_temp >= 42)
 			pdata->charging_current_limit = 1000000;
 	} else if (info->chr_type == CHARGING_HOST) {
 		pdata->input_current_limit =
@@ -318,12 +320,12 @@ static void swchg_select_charging_current_limit(struct charger_manager *info)
 		pr_err("dhx---jeita_cc : %d\n", info->sw_jeita.cc);
 	}
 
-	// if (pdata->thermal_charging_current_limit != -1) {
-	// 	if (pdata->thermal_charging_current_limit <
-	// 	    pdata->charging_current_limit)
-	// 		pdata->charging_current_limit =
-	// 				pdata->thermal_charging_current_limit;
-	// }
+	if (pdata->thermal_charging_current_limit != -1) {
+		if (pdata->thermal_charging_current_limit <
+		    pdata->charging_current_limit)
+			pdata->charging_current_limit =
+					pdata->thermal_charging_current_limit;
+	}
 
 	if (pdata->thermal_input_current_limit != -1) {
 		if (pdata->thermal_input_current_limit <
@@ -347,13 +349,6 @@ static void swchg_select_charging_current_limit(struct charger_manager *info)
 			pdata->input_current_limit =
 				info->pe4.pe4_input_current_limit_setting;
 	}
-
-	/* X6831: stock uses at most 2400 mA input on a DCP */
-	if (info->chr_type == STANDARD_CHARGER &&
-	    !mtk_pe20_get_is_connect(info) && !mtk_pe_get_is_connect(info) &&
-	    !mtk_is_TA_support_pd_pps(info) &&
-	    pdata->input_current_limit > 2400000)
-		pdata->input_current_limit = 2400000;
 
 	if (pdata->input_current_limit_by_aicl != -1 &&
 	    !mtk_pe20_get_is_connect(info) && !mtk_pe_get_is_connect(info) &&

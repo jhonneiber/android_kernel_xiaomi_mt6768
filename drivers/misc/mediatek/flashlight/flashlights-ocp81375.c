@@ -28,13 +28,16 @@
 #include <linux/mutex.h>
 #include <linux/i2c.h>
 #include <linux/leds.h>
+#include <linux/gpio.h>
+#include <linux/of_gpio.h>
+#include <linux/of_platform.h>
 #include <linux/pinctrl/consumer.h>
 #include "flashlight-core.h"
 #include "flashlight-dt.h"
 /* define device tree */
 /* TODO: modify temp device tree name */
 #ifndef OCP81375_DTNAME_I2C
-#define OCP81375_DTNAME_I2C "mediatek,strobe_main"
+#define OCP81375_DTNAME_I2C "awinic,ocp81375"
 #endif
 /* define device tree */
 /* TODO: modify temp device tree name */
@@ -59,11 +62,9 @@
 #define OCP81375_REG_DEVICE_ID		0x0C
 
 
-#define OCP81375_PINCTRL_PIN_HWEN 0
-#define OCP81375_PINCTRL_PINSTATE_LOW 0
-#define OCP81375_PINCTRL_PINSTATE_HIGH 1
-#define OCP81375_PINCTRL_STATE_HWEN_HIGH "ocp81375hwen_high"
-#define OCP81375_PINCTRL_STATE_HWEN_LOW  "ocp81375hwen_low"
+static int ocp81375_hwen_gpio = -1;
+
+/* The stock driver switches the enable pin with the /ocp81375 pin states */
 static struct pinctrl *ocp81375_pinctrl;
 static struct pinctrl_state *ocp81375_hwen_high;
 static struct pinctrl_state *ocp81375_hwen_low;
@@ -180,71 +181,38 @@ static int ocp81375_flash_write(struct i2c_client *client, u8 reg, u8 val)
 
 
 /******************************************************************************
- * Pinctrl configuration
+ * HWEN pin
  *****************************************************************************/
-static int ocp81375_pinctrl_init(struct platform_device *pdev)
+static void ocp81375_hwen_set(int on)
 {
-	int ret = 0;
-
-	pr_info("%s in\n", __func__);
-	/* get pinctrl */
-	ocp81375_pinctrl = devm_pinctrl_get(&pdev->dev);
-	if (IS_ERR(ocp81375_pinctrl)) {
-		pr_info("Failed to get flashlight pinctrl.\n");
-		ret = PTR_ERR(ocp81375_pinctrl);
-		return ret;
-	}
-
-	/* Flashlight HWEN pin initialization */
-	ocp81375_hwen_high = pinctrl_lookup_state(ocp81375_pinctrl,
-		OCP81375_PINCTRL_STATE_HWEN_HIGH);
-	if (IS_ERR(ocp81375_hwen_high)) {
-		pr_info("Failed to init (%s)\n",
-			OCP81375_PINCTRL_STATE_HWEN_HIGH);
-		ret = PTR_ERR(ocp81375_hwen_high);
-	}
-	ocp81375_hwen_low = pinctrl_lookup_state(ocp81375_pinctrl,
-		OCP81375_PINCTRL_STATE_HWEN_LOW);
-	if (IS_ERR(ocp81375_hwen_low)) {
-		pr_info("Failed to init (%s)\n", OCP81375_PINCTRL_STATE_HWEN_LOW);
-		ret = PTR_ERR(ocp81375_hwen_low);
-	}
-	pr_info("%s out\n", __func__);
-	return ret;
+	if (gpio_is_valid(ocp81375_hwen_gpio))
+		gpio_set_value(ocp81375_hwen_gpio, on);
+	if (ocp81375_pinctrl)
+		pinctrl_select_state(ocp81375_pinctrl,
+			on ? ocp81375_hwen_high : ocp81375_hwen_low);
+	/* ocp81375_disable() must not touch I2C while the chip is off */
+	hwen_count = !on;
 }
 
+/* torch current per app level, in mA. Torch mode only, to stay cool */
+static const int ocp81375_torch_ma[] = {25, 50, 75, 100, 125, 150, 175, 200};
 
-static int ocp81375_pinctrl_set(int pin, int state)
+static void ocp81375_fill_levels(void)
 {
-	int ret = 0;
+	int ch, i, n = ARRAY_SIZE(ocp81375_torch_ma);
 
-	pr_info("%s in\n", __func__);
-
-	if (IS_ERR(ocp81375_pinctrl)) {
-		pr_info("pinctrl is not available\n");
-		return -1;
+	for (ch = 0; ch < OCP81375_CHANNEL_NUM; ch++) {
+		ocp81375_para[ch].duty_num = n;
+		ocp81375_para[ch].min_flash_duty = n;
+		g_project_current_config[ch].duty_num = n;
+		for (i = 0; i < n; i++) {
+			/* register step is 3.9 mA, code 0 is the first step */
+			ocp81375_para[ch].duty_reg_code[i] =
+				ocp81375_torch_ma[i] * 10 / 39 - 1;
+			g_project_current_config[ch].app_duty_current[i] =
+				ocp81375_torch_ma[i];
+		}
 	}
-
-	switch (pin) {
-	case OCP81375_PINCTRL_PIN_HWEN:
-		if (state == OCP81375_PINCTRL_PINSTATE_LOW &&
-			!IS_ERR(ocp81375_hwen_low)) {
-			pinctrl_select_state(ocp81375_pinctrl, ocp81375_hwen_low);
-			hwen_count = 1;
-		} else if (state == OCP81375_PINCTRL_PINSTATE_HIGH &&
-			!IS_ERR(ocp81375_hwen_high)) {
-			pinctrl_select_state(ocp81375_pinctrl, ocp81375_hwen_high);
-			hwen_count = 0;
-		} else
-			pr_info("set err, pin(%d) state(%d)\n", pin, state);
-		break;
-	default:
-		pr_info("set err, pin(%d) state(%d)\n", pin, state);
-		break;
-	}
-	pr_info("pin(%d) state(%d)\n", pin, state);
-	pr_info("%s out\n", __func__);
-	return ret;
 }
 
 static int ocp81375_decouple_mode;
@@ -428,8 +396,7 @@ static int ocp81375_init(void)
 	/* clear decouple mode */
 	ocp81375_decouple_mode = FLASHLIGHT_SCENARIO_COUPLE;
 	ocp81375_keepstate_decouple_mode = FLASHLIGHT_SCENARIO_KEEPSTATE_COUPLE;
-	ocp81375_pinctrl_set(OCP81375_PINCTRL_PIN_HWEN,
-		OCP81375_PINCTRL_PINSTATE_HIGH);
+	ocp81375_hwen_set(1);
 	mdelay(OCP81375_WAIT_TIME);
 	ocp81375_flash_write(OCP81375_i2c_client, OCP81375_REG_ENABLE, 0x00);
 	ocp81375_flash_write(OCP81375_i2c_client, OCP81375_REG_BOOST_CONFIG, 0x09);
@@ -447,8 +414,7 @@ static int ocp81375_uninit(void)
 	ocp81375_decouple_mode = FLASHLIGHT_SCENARIO_COUPLE;
 	ocp81375_keepstate_decouple_mode = FLASHLIGHT_SCENARIO_KEEPSTATE_COUPLE;
 	ocp81375_disable();
-	ocp81375_pinctrl_set(OCP81375_PINCTRL_PIN_HWEN,
-		OCP81375_PINCTRL_PINSTATE_LOW);
+	ocp81375_hwen_set(0);
 
 	return 0;
 }
@@ -541,8 +507,8 @@ static int ocp81375_operate(int channel, int enable)
 		return -1;
 	}
 
-	/* decouple mode */
-	if (ocp81375_decouple_mode) {
+	/* the two LEDs are separate (back and front), always drive them apart */
+	{
 		if (channel == OCP81375_CHANNEL_CH1) {
 			ocp81375_en_ch2 = OCP81375_DISABLE;
 			ocp81375_timeout_ms[OCP81375_CHANNEL_CH2] = 0;
@@ -765,6 +731,35 @@ static int ocp81375_chip_init(struct ocp81375_chip_data *chip)
 	return 0;
 }
 
+static void ocp81375_pinctrl_init(void)
+{
+	struct device_node *node;
+	struct platform_device *pdev;
+	struct pinctrl *pinctrl;
+
+	node = of_find_node_by_path("/ocp81375");
+	if (!node)
+		return;
+	pdev = of_find_device_by_node(node);
+	of_node_put(node);
+	if (!pdev)
+		return;
+
+	pinctrl = pinctrl_get(&pdev->dev);
+	if (IS_ERR(pinctrl)) {
+		pr_info("Failed to get pinctrl: %ld\n", PTR_ERR(pinctrl));
+		return;
+	}
+	ocp81375_hwen_high = pinctrl_lookup_state(pinctrl, "hwen_high");
+	ocp81375_hwen_low = pinctrl_lookup_state(pinctrl, "hwen_low");
+	if (IS_ERR(ocp81375_hwen_high) || IS_ERR(ocp81375_hwen_low)) {
+		pr_info("No hwen pin states.\n");
+		pinctrl_put(pinctrl);
+		return;
+	}
+	ocp81375_pinctrl = pinctrl;
+}
+
 static int ocp81375_i2c_probe(struct i2c_client *client,
 	const struct i2c_device_id *id)
 {
@@ -779,6 +774,20 @@ static int ocp81375_i2c_probe(struct i2c_client *client,
 		err = -ENODEV;
 		goto err_out;
 	}
+	ocp81375_hwen_gpio = of_get_named_gpio(client->dev.of_node,
+		"flashled", 0);
+	if (!gpio_is_valid(ocp81375_hwen_gpio)) {
+		pr_info("No flashled gpio in device tree.\n");
+		err = -ENODEV;
+		goto err_out;
+	}
+	err = devm_gpio_request_one(&client->dev, ocp81375_hwen_gpio,
+		GPIOF_OUT_INIT_LOW, "ocp81375_hwen");
+	if (err) {
+		pr_info("Failed to request flashled gpio: %d\n", err);
+		goto err_out;
+	}
+	ocp81375_pinctrl_init();
 	/* init chip private data */
 	chip = kzalloc(sizeof(struct ocp81375_chip_data), GFP_KERNEL);
 	if (!chip) {
@@ -813,6 +822,7 @@ static int ocp81375_i2c_probe(struct i2c_client *client,
 	ocp81375_timeout_ms[OCP81375_CHANNEL_CH2] = 100;
 	/* init chip hw */
 	ocp81375_chip_init(chip);
+	ocp81375_fill_levels();
 	/* register flashlight operations */
 
 	if (flashlight_dev_register(OCP81375_NAME, &ocp81375_ops)) {
@@ -881,109 +891,14 @@ static struct i2c_driver ocp81375_i2c_driver = {
 	.id_table = ocp81375_i2c_id,
 };
 
-/******************************************************************************
- * Platform device and driver
- *****************************************************************************/
-static int ocp81375_probe(struct platform_device *dev)
-{
-	int i = 0;
-
-	pr_info("ocp81375_platform_probe start.\n");
-	/* init pinctrl */
-	if (ocp81375_pinctrl_init(dev)) {
-		pr_info("Failed to init pinctrl.\n");
-		return -1;
-	}
-
-	if (i2c_add_driver(&ocp81375_i2c_driver)) {
-		pr_info("Failed to add i2c driver.\n");
-		return -1;
-	}
-	for(;i<OCP81375_CHANNEL_NUM;i++){
-		ocp81375_para[i].min_flash_duty = 30;//must
-		ocp81375_para[i].flashmode = 0;//must
-		ocp81375_para[i].max_torch_current = 500;//config according to datasheet
-		ocp81375_para[i].max_flash_current = 2000;//config according to datasheet
-		ocp81375_para[i].duty_num = 0;//must
-		memset(&ocp81375_para[i].duty_reg_code[0], 0,
-			sizeof(ocp81375_para[i].duty_reg_code));
-	}
-	pr_info("%s done.\n", __func__);
-
-	return 0;
-}
-
-static int ocp81375_remove(struct platform_device *dev)
-{
-	pr_debug("Remove start.\n");
-
-	i2c_del_driver(&ocp81375_i2c_driver);
-	pr_debug("Remove done.\n");
-
-	return 0;
-}
-
-#ifdef CONFIG_OF
-static const struct of_device_id ocp81375_of_match[] = {
-	{.compatible = OCP81375_DTNAME},
-	{},
-};
-MODULE_DEVICE_TABLE(of, ocp81375_of_match);
-#else
-static struct platform_device ocp81375_platform_device = {
-
-		.name = OCP81375_NAME,
-		.id = 0,
-		.dev = {}
-
-};
-MODULE_DEVICE_TABLE(platform, ocp81375_platform_device);
-#endif
-
-static struct platform_driver ocp81375_platform_driver = {
-	.probe = ocp81375_probe,
-	.remove = ocp81375_remove,
-	.driver = {
-		.name = OCP81375_NAME,
-		.owner = THIS_MODULE,
-#ifdef CONFIG_OF
-		.of_match_table = ocp81375_of_match,
-#endif
-	},
-};
-
 static int __init flashlight_ocp81375_init(void)
 {
-	int ret;
-
-	pr_info("flashlight_ocp81375_initInit start.\n");
-
-#ifndef CONFIG_OF
-	ret = platform_device_register(&ocp81375_platform_device);
-	if (ret) {
-		pr_info("Failed to register platform device\n");
-		return ret;
-	}
-#endif
-
-	ret = platform_driver_register(&ocp81375_platform_driver);
-	if (ret) {
-		pr_info("Failed to register platform driver\n");
-		return ret;
-	}
-
-	pr_debug("Init done.\n");
-
-	return 0;
+	return i2c_add_driver(&ocp81375_i2c_driver);
 }
 
 static void __exit flashlight_ocp81375_exit(void)
 {
-	pr_debug("Exit start.\n");
-
-	platform_driver_unregister(&ocp81375_platform_driver);
-
-	pr_debug("Exit done.\n");
+	i2c_del_driver(&ocp81375_i2c_driver);
 }
 
 module_init(flashlight_ocp81375_init);
