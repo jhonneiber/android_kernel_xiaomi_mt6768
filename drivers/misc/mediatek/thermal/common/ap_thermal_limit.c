@@ -3,6 +3,7 @@
  * Copyright (c) 2019 MediaTek Inc.
  */
 
+#include <linux/moduleparam.h>
 #include <linux/version.h>
 #include <linux/kernel.h>
 #include <linux/module.h>
@@ -170,6 +171,15 @@ int apthermolmt_unregister_user(struct apthermolmt_user *handle)
 }
 EXPORT_SYMBOL(apthermolmt_unregister_user);
 
+/*
+ * X6831 "cooler mode", off by default:
+ * /sys/module/ap_thermal_limit/parameters/cooler_mode
+ * Ignores the CPU and GPU power limits. Thermal shutdown and charging
+ * protection are not touched.
+ */
+bool x6831_cooler_mode;
+module_param_named(cooler_mode, x6831_cooler_mode, bool, 0600);
+
 void apthermolmt_set_cpu_power_limit(
 struct apthermolmt_user *handle, unsigned int limit)
 {
@@ -191,6 +201,9 @@ struct apthermolmt_user *handle, unsigned int limit)
 #else
 #error "handle this!"
 #endif
+
+	if (x6831_cooler_mode)
+		final_limit = 0x7FFFFFFF;
 
 	apthermolmt_prev_cpu_pwr_lim = apthermolmt_curr_cpu_pwr_lim;
 	apthermolmt_curr_cpu_pwr_lim = final_limit;
