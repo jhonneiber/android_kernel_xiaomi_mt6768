@@ -1490,6 +1490,19 @@ static int pn544_parse_dt(struct device *dev,
 	int errorno = 0;
 	printk("going to pn544_parse_dt");
 
+	/* X6831 (and other MTK boards): the stock dtbo uses nxp,pn544-* */
+	data->irq_gpio = of_get_named_gpio(np, "nxp,pn544-irq", 0);
+	if (gpio_is_valid(data->irq_gpio)) {
+		data->ven_gpio = of_get_named_gpio(np, "nxp,pn544-ven", 0);
+		data->firm_gpio = of_get_named_gpio(np, "nxp,pn544-fw-dwnld", 0);
+		if (!gpio_is_valid(data->ven_gpio) ||
+		    !gpio_is_valid(data->firm_gpio))
+			return -EINVAL;
+		disable_ctrl = data->ven_gpio;
+		return 0;
+	}
+
+
 #if !NEXUS5x
 	data->irq_gpio = of_get_named_gpio(np, "nq-irq", 0);
 	if ((!gpio_is_valid(data->irq_gpio)))
@@ -1648,7 +1661,7 @@ static int pn544_probe(struct i2c_client *client,
 	timer_setup(&secure_timer, secure_timer_callback, 0);
 	g_pn544_dev->irq_wake_up = false;
 	g_pn544_dev->pn544_device.minor = MISC_DYNAMIC_MINOR;
-	g_pn544_dev->pn544_device.name = "nq-nci";
+	g_pn544_dev->pn544_device.name = "pn553"; /* HAL opens /dev/pn553 */
 	g_pn544_dev->pn544_device.fops = &pn544_dev_fops;
 
 	ret = misc_register(&g_pn544_dev->pn544_device);
