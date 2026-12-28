@@ -497,6 +497,7 @@ int ili_sleep_handler(int mode)
 		break;
 	case TP_RESUME:
 #if !RESUME_BY_DDI
+		mdelay(5);
 		ILI_INFO("TP resume start\n");
 
 		if (ilits->gesture)
@@ -511,9 +512,7 @@ int ili_sleep_handler(int mode)
 				ilits->tp_data_format = DATA_FORMAT_DEMO;
 				ilits->tp_data_len = P5_X_DEMO_MODE_PACKET_LEN;
 				ili_ic_func_ctrl_reset();
-				ili_ic_func_ctrl("sleep", SLEEP_OUT);
-				ili_ic_func_ctrl("sense", ENABLE);
-			}
+					}
 		} else {
 			if (ili_reset_ctrl(ilits->reset) < 0)
 				ILI_ERR("TP Reset failed during resume\n");
@@ -887,6 +886,13 @@ int ili_reset_ctrl(int mode)
 	if (mode != TP_IC_CODE_RST)
 		atomic_set(&ilits->ice_stat, DISABLE);
 
+	{
+		u8 cmd = P5_X_DEMO_MODE_PACKET_ID;
+		/* stock ili_reset_ctrl uses cmd=0x03 (DATA_FORMAT_DEMO) */
+		cmd = 0x3;
+		if (ili_set_tp_data_len(DATA_FORMAT_DEMO, false, &cmd) < 0)
+			ILI_ERR("Failed to set tp data len after reset\n");
+	}
 	ilits->tp_data_format = DATA_FORMAT_DEMO;
 	ilits->tp_data_len = P5_X_DEMO_MODE_PACKET_LEN;
 	ilits->pll_clk_wakeup = true;
