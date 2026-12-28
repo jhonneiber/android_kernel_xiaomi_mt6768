@@ -507,6 +507,11 @@ int ili_sleep_handler(int mode)
 		if (ilits->fw_upgrade_mode == UPGRADE_IRAM) {
 			if (ili_fw_upgrade_handler(NULL) < 0)
 				ILI_ERR("FW upgrade failed during resume\n");
+			else {
+				ilits->tp_data_format = DATA_FORMAT_DEMO;
+				ilits->tp_data_len = P5_X_DEMO_MODE_PACKET_LEN;
+				ili_ic_func_ctrl_reset();
+			}
 		} else {
 			if (ili_reset_ctrl(ilits->reset) < 0)
 				ILI_ERR("TP Reset failed during resume\n");
