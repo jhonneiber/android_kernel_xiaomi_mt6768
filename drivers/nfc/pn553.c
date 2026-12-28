@@ -582,6 +582,7 @@ long pn544_dev_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 
 	switch (cmd) {
 	case PN544_SET_PWR:
+	case _IOW(0xE9, 0x01, long):
 		{
 			p61_access_state_t current_state = P61_STATE_INVALID;
 			p61_get_access_state(pn544_dev, &current_state);
