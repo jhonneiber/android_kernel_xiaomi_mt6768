@@ -511,6 +511,8 @@ int ili_sleep_handler(int mode)
 				ilits->tp_data_format = DATA_FORMAT_DEMO;
 				ilits->tp_data_len = P5_X_DEMO_MODE_PACKET_LEN;
 				ili_ic_func_ctrl_reset();
+				ili_ic_func_ctrl("sleep", SLEEP_OUT);
+				ili_ic_func_ctrl("sense", ENABLE);
 			}
 		} else {
 			if (ili_reset_ctrl(ilits->reset) < 0)
