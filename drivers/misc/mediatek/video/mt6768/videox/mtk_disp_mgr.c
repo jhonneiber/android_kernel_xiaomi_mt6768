@@ -1216,7 +1216,7 @@ int _ioctl_get_display_caps(unsigned long arg)
 	}
 #ifdef CONFIG_MTK_HIGH_FRAME_RATE
 	/*DynFPS*/
-	if (primary_display_is_support_DynFPS()) {
+	if (1) /* prueba: anunciar 90 Hz fijos */ {
 		caps_info.disp_feature |= DISP_FEATURE_DYNFPS;
 		DISPMSG("%s,support DynFPS feature\n", __func__);
 	}
