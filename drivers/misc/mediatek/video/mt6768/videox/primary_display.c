@@ -4155,6 +4155,7 @@ int primary_display_init(char *lcm_name, unsigned int lcm_fps,
 	}
 
 	pgc->lcm_fps = lcm_fps;
+	pgc->vfp_chg_sync_bdg = true;
 	pgc->lcm_refresh_rate = 60;
 	/* keep lowpower init after setting lcm_fps */
 	primary_display_lowpower_init();
