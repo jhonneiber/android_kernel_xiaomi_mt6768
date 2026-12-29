@@ -887,9 +887,7 @@ int ili_reset_ctrl(int mode)
 		atomic_set(&ilits->ice_stat, DISABLE);
 
 	{
-		u8 cmd = P5_X_DEMO_MODE_PACKET_ID;
-		/* stock ili_reset_ctrl uses cmd=0x03 (DATA_FORMAT_DEMO) */
-		cmd = 0x3;
+		u8 cmd = 0x3;
 		if (ili_set_tp_data_len(DATA_FORMAT_DEMO, false, &cmd) < 0)
 			ILI_ERR("Failed to set tp data len after reset\n");
 	}
