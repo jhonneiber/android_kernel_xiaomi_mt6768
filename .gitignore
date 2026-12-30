@@ -131,3 +131,6 @@ all.config
 
 # Kdevelop4
 *.kdev4
+
+# Logs capturados con tools/collect_logs.ps1 (pueden ser grandes)
+logs/
