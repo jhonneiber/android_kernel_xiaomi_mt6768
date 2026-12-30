@@ -324,12 +324,48 @@ static int ilitek_tddi_fw_iram_program(u32 start, u8 *w_buf, u32 w_len, u32 spli
 	return 0;
 }
 
+/* DMA1 registers that calc_hw_dma_crc() overwrites (stock restores them) */
+static const u32 dma1_regs[] = { 0x072104, 0x072108, 0x072114, 0x072118, 0x07211C };
+
+static int ilitek_tddi_get_dma1_config(u32 *val)
+{
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(dma1_regs); i++) {
+		if (ili_ice_mode_read(dma1_regs[i], &val[i], sizeof(u32)) < 0) {
+			ILI_ERR("Read dma1 config failed\n");
+			return -1;
+		}
+	}
+	return 0;
+}
+
+static void ilitek_tddi_set_dma1_config(const u32 *val)
+{
+	int i, ret = 0;
+
+	for (i = 0; i < ARRAY_SIZE(dma1_regs); i++)
+		ret |= ili_ice_mode_write(dma1_regs[i], val[i], 4);
+
+	ret |= ili_ice_mode_write(0x041014, 0x00000000, 4);	/* crc off */
+	ret |= ili_ice_mode_write(0x072100, 0x02040000, 4);	/* dma1 stop */
+	ret |= ili_ice_mode_write(0x048006, 0x2, 1);		/* clr int */
+	ret |= ili_ice_mode_write(0x072100, 0x01040000, 4);	/* dma1 start */
+
+	if (ret < 0)
+		ILI_ERR("Recovery dma1 config failed\n");
+	else
+		ILI_INFO("recovery DMA 1 parameters\n");
+}
+
 static int ilitek_tddi_fw_iram_upgrade(u8 *pfw, bool mcu)
 {
 	int i, ret = UPDATE_PASS;
 	u32 mode, crc, dma, iram_crc = 0;
 	u8 *fw_ptr = NULL, crc_temp[4], crc_len = 4;
 	bool iram_crc_err = false;
+	bool dma1_saved;
+	u32 dma1[ARRAY_SIZE(dma1_regs)] = {0};
 
 	if (!ilits->ddi_rest_done) {
 		if (ilits->actual_tp_mode != P5_X_FW_GESTURE_MODE)
@@ -342,6 +378,8 @@ static int ilitek_tddi_fw_iram_upgrade(u8 *pfw, bool mcu)
 		/* Restore it if the wq of load_fw_ddi has been called. */
 		ilits->ddi_rest_done = false;
 	}
+
+	dma1_saved = !ilitek_tddi_get_dma1_config(dma1);
 
 	/* Point to pfw with different addresses for getting its block data. */
 	fw_ptr = pfw;
@@ -388,6 +426,9 @@ static int ilitek_tddi_fw_iram_upgrade(u8 *pfw, bool mcu)
 			}
 		}
 	}
+
+	if (dma1_saved)
+		ilitek_tddi_set_dma1_config(dma1);
 
 	if (ilits->actual_tp_mode != P5_X_FW_GESTURE_MODE) {
 		if (ili_reset_ctrl(TP_IC_CODE_RST) < 0) {
