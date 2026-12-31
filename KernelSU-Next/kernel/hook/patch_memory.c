@@ -10,8 +10,7 @@
 
 // copy_to_kernel_nofault() was introduced in 5.8; before that it was
 // named probe_kernel_write()
-/* copy_to_kernel_nofault() is already backported in mm/maccess.c */
-
+/* x6831: 4.19.325 ya tiene copy_to_kernel_nofault */
 #if defined(__aarch64__)
 
 /* SPDX-License-Identifier: GPL-2.0-only */
