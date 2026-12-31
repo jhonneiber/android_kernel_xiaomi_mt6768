@@ -431,8 +431,8 @@ static int ilitek_tddi_fw_iram_upgrade(u8 *pfw, bool mcu)
 		ilitek_tddi_set_dma1_config(dma1);
 
 	if (ilits->actual_tp_mode != P5_X_FW_GESTURE_MODE) {
-		if (ili_reset_ctrl(TP_IC_CODE_RST) < 0) {
-			ILI_ERR("TP Code reset failed during iram programming\n");
+		if (ili_ic_whole_reset(mcu) < 0) {
+			ILI_ERR("TP whole reset failed during iram programming\n");
 			ret = -EFW_REST;
 			return ret;
 		}

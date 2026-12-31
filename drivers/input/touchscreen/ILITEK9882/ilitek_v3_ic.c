@@ -428,9 +428,15 @@ int ili_ic_whole_reset(bool mcu)
 			ILI_ERR("Enable ice mode failed before chip reset\n");
 
 	ILI_INFO("ic whole reset key = 0x%x, edge_delay = %d\n",
-		ilits->chip->reset_key, ilits->rst_edge_delay);
+		0xA0019878, ilits->rst_edge_delay);
 
-	ret = ili_ice_mode_write(ilits->chip->reset_addr, ilits->chip->reset_key, sizeof(u32));
+	ret = ili_ice_mode_write(ilits->chip->reset_addr, 0xA0009878, sizeof(u32));
+	if (ret < 0) {
+		ILI_ERR("ic whole reset pre-key failed\n");
+		goto out;
+	}
+
+	ret = ili_ice_mode_write(ilits->chip->reset_addr, 0xA0019878, sizeof(u32));
 	if (ret < 0) {
 		ILI_ERR("ic whole reset failed\n");
 		goto out;
