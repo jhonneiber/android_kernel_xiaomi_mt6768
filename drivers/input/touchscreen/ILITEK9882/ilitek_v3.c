@@ -503,6 +503,10 @@ int ili_sleep_handler(int mode)
 		if (ilits->gesture)
 			disable_irq_wake(ilits->irq_num);
 
+		/* Igual que stock: marcar despierto antes de recargar FW */
+		ilits->tp_suspend = false;
+		ilits->power_status = true;
+
 		/* Set tp as demo mode and reload code if it's iram. */
 		ilits->actual_tp_mode = P5_X_FW_AP_MODE;
 		if (ilits->fw_upgrade_mode == UPGRADE_IRAM) {
@@ -511,15 +515,12 @@ int ili_sleep_handler(int mode)
 			else {
 				ilits->tp_data_format = DATA_FORMAT_DEMO;
 				ilits->tp_data_len = P5_X_DEMO_MODE_PACKET_LEN;
-				ili_ic_func_ctrl_reset();
-					}
+			}
 		} else {
 			if (ili_reset_ctrl(ilits->reset) < 0)
 				ILI_ERR("TP Reset failed during resume\n");
 			ili_ic_func_ctrl_reset();
 		}
-		ilits->tp_suspend = false;
-		ilits->power_status = true;
 #if PROXIMITY_BY_FW
 		ilits->proxmity_face = false;
 #endif
@@ -886,14 +887,14 @@ int ili_reset_ctrl(int mode)
 	if (mode != TP_IC_CODE_RST)
 		atomic_set(&ilits->ice_stat, DISABLE);
 
-	{
+	if (!atomic_read(&ilits->ice_stat)) {
 		u8 cmd = 0x3;
 		if (ili_set_tp_data_len(DATA_FORMAT_DEMO, false, &cmd) < 0)
 			ILI_ERR("Failed to set tp data len after reset\n");
+		ilits->tp_data_format = DATA_FORMAT_DEMO;
+		ilits->tp_data_len = P5_X_DEMO_MODE_PACKET_LEN;
+		ilits->pll_clk_wakeup = true;
 	}
-	ilits->tp_data_format = DATA_FORMAT_DEMO;
-	ilits->tp_data_len = P5_X_DEMO_MODE_PACKET_LEN;
-	ilits->pll_clk_wakeup = true;
 	atomic_set(&ilits->tp_reset, END);
 	return ret;
 }
