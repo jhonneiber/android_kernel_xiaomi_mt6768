@@ -177,7 +177,7 @@ EXPORT_SYMBOL(apthermolmt_unregister_user);
  * Ignores the CPU and GPU power limits. Thermal shutdown and charging
  * protection are not touched.
  */
-bool x6831_diablo_mode;
+bool x6831_diablo_mode = true;
 module_param_named(diablo_mode, x6831_diablo_mode, bool, 0600);
 
 void apthermolmt_set_cpu_power_limit(
