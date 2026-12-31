@@ -375,9 +375,7 @@ static const struct snd_soc_dapm_widget mt6768_mt6358_widgets[] = {
 
 static const struct snd_soc_dapm_route mt6768_mt6358_routes[] = {
 	{EXT_SPK_AMP_W_NAME, NULL, "LINEOUT L"},
-#if defined(CONFIG_SND_SOC_DSPK_LOL_HP)
-	{EXT_RCV_AMP_W_NAME, NULL, "Receiver"}, // ALPS05007528
-#endif
+	{EXT_SPK_AMP_W_NAME, NULL, "Receiver"},
 	{EXT_SPK_AMP_W_NAME, NULL, "LINEOUT L HSSPK"},
 	{EXT_SPK_AMP_W_NAME, NULL, "Headphone L Ext Spk Amp"},
 	{EXT_SPK_AMP_W_NAME, NULL, "Headphone R Ext Spk Amp"},
