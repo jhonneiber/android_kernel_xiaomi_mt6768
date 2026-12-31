@@ -10,6 +10,8 @@
 #include <linux/pm_runtime.h>
 #include <sound/pcm_params.h>
 #include <sound/soc.h>
+#include <linux/gpio.h>
+#include <linux/gpio/driver.h>
 
 #include "../common/mtk-afe-platform-driver.h"
 #include "mt6768-afe-common.h"
@@ -207,6 +209,40 @@ static int mt6768_spk_i2s_in_type_get(struct snd_kcontrol *kcontrol,
 	return 0;
 }
 
+
+static int x6831_extamp_gpio = -1;
+
+static int x6831_match_pinctrl_chip(struct gpio_chip *chip, void *data)
+{
+	if (chip->label && strstr(chip->label, "pinctrl"))
+		return 1;
+	if (chip->ngpio >= 160)
+		return 1;
+	return 0;
+}
+
+static void x6831_extamp_set(int val)
+{
+	if (x6831_extamp_gpio < 0) {
+		struct gpio_chip *gc = gpiochip_find(NULL, x6831_match_pinctrl_chip);
+
+		if (!gc) {
+			pr_err("%s: no se encontro gpio_chip pinctrl para extamp\n", __func__);
+			return;
+		}
+		x6831_extamp_gpio = gc->base + 158;
+		if (gpio_request_one(x6831_extamp_gpio,
+				     val ? GPIOF_OUT_INIT_HIGH : GPIOF_OUT_INIT_LOW,
+				     "extamp_gpio") < 0)
+			pr_warn("%s: gpio_request_one(%d) fallo, intentando salida directa\n",
+				__func__, x6831_extamp_gpio);
+		pr_info("%s: extamp_gpio=%d (base=%d, label=%s)\n",
+			__func__, x6831_extamp_gpio, gc->base,
+			gc->label ? gc->label : "?");
+	}
+	gpio_direction_output(x6831_extamp_gpio, val);
+}
+
 static int mt6768_mt6358_spk_amp_event(struct snd_soc_dapm_widget *w,
 				       struct snd_kcontrol *kcontrol,
 				       int event)
@@ -218,6 +254,7 @@ static int mt6768_mt6358_spk_amp_event(struct snd_soc_dapm_widget *w,
 
 	switch (event) {
 	case SND_SOC_DAPM_POST_PMU:
+		x6831_extamp_set(1);
 		/* spk amp on control */
 #ifdef CONFIG_SND_SOC_AW87XXX
 		if (aw87xxx_dev_count() > 0) {
@@ -238,6 +275,7 @@ static int mt6768_mt6358_spk_amp_event(struct snd_soc_dapm_widget *w,
 #endif
 		break;
 	case SND_SOC_DAPM_PRE_PMD:
+		x6831_extamp_set(0);
 		/* spk amp off control */
 #ifdef CONFIG_SND_SOC_AW87XXX
 		if (aw87xxx_dev_count() > 0) {
