@@ -956,7 +956,7 @@ void mt_gpufreq_low_batt_callback(LOW_BATTERY_LEVEL low_battery_level)
 }
 #endif /* ifdef MT_GPUFREQ_LOW_BATT_VOLT_PROTECT */
 
-extern bool x6831_cooler_mode;
+extern bool x6831_diablo_mode;
 
 /*
  * API : set limited OPP table index for Thermal protection
@@ -974,7 +974,7 @@ void mt_gpufreq_thermal_protect(unsigned int limited_power)
 		return;
 	}
 
-	if (x6831_cooler_mode)
+	if (x6831_diablo_mode)
 		limited_power = 0; /* 0 = no limit */
 
 	if (limited_power == g_thermal_protect_power) {
