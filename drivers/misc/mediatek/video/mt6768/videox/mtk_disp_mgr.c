@@ -1130,7 +1130,6 @@ int _ioctl_get_info(unsigned long arg)
 	}
 
 	ret = disp_mgr_get_session_info(&info);
-pr_info("[fps_diag] info session=0x%x fps=%u ret=%d\n", info.session_id, info.vsyncFPS, ret);
 
 	if (copy_to_user(argp, &info, sizeof(info))) {
 		DISPERR("[FB]: copy_to_user failed! line:%d\n",
@@ -1273,7 +1272,6 @@ int _ioctl_get_vsync(unsigned long arg)
 	unsigned int fps = 0;
 
 	fps = primary_display_force_get_vsync_fps();
-pr_info("[fps_diag] vsync fps=%u\n", fps);
 	DISPMSG("ioctl_get_vsync, fps=%d\n", fps);
 	if (copy_to_user(argp, &fps, sizeof(int))) {
 		DISPERR("[FB]: copy_to_user failed! line:%d\n",
@@ -1433,7 +1431,6 @@ int _ioctl_get_multi_configs(unsigned long arg)
 	}
 
 	ret = primary_display_get_multi_configs(&multi_cfgs);
-pr_info("[fps_diag] multi num=%u fps0=%u ret=%d\n", multi_cfgs.config_num, multi_cfgs.dyn_cfgs[0].vsyncFPS, ret);
 
 	if (ret != 0) {
 		DISPERR("[dfps] %s fail! line:%d\n", __func__, __LINE__);
