@@ -5,6 +5,7 @@
 
 #include <linux/proc_fs.h>
 #include <linux/seq_file.h>
+#include <linux/init.h>
 #include <linux/uaccess.h>
 
 #include "mtk_ppm_internal.h"
@@ -465,3 +466,34 @@ int ppm_procfs_init(void)
 	return 0;
 }
 
+
+extern bool x6831_diablo_mode;
+
+static int __init x6831_ppm_diablo_init(void)
+{
+	struct ppm_policy_data *l_pos;
+	bool changed = false;
+
+	if (!x6831_diablo_mode)
+		return 0;
+
+	list_for_each_entry(l_pos, &ppm_main_info.policy_list, link) {
+		/* Desactiva PWR_THRO (2), THERMAL (3) y DLPT (4); mantiene PTPOD (0) y SYS_BOOST (1) */
+		if ((l_pos->policy == 2 || l_pos->policy == 3 || l_pos->policy == 4)
+			&& l_pos->is_enabled) {
+			ppm_lock(&l_pos->lock);
+			l_pos->is_enabled = false;
+			l_pos->is_activated = false;
+			if (l_pos->status_change_cb)
+				l_pos->status_change_cb(false);
+			ppm_unlock(&l_pos->lock);
+			changed = true;
+		}
+	}
+
+	if (changed)
+		mt_ppm_main();
+
+	return 0;
+}
+late_initcall(x6831_ppm_diablo_init);

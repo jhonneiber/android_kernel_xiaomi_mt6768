@@ -353,6 +353,9 @@ struct apthermolmt_user *handle, unsigned int limit)
 #error "handle this!"
 #endif
 
+	if (x6831_diablo_mode)
+		final_limit = 0x7FFFFFFF;
+
 	apthermolmt_prev_gpu_pwr_lim = apthermolmt_curr_gpu_pwr_lim;
 	apthermolmt_curr_gpu_pwr_lim = final_limit;
 

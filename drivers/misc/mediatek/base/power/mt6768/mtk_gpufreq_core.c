@@ -1026,6 +1026,9 @@ void mt_gpufreq_set_power_limit_by_pbm(unsigned int limited_power)
 		return;
 	}
 
+	if (x6831_diablo_mode)
+		limited_power = 0; /* 0 = no limit */
+
 	if (limited_power == g_pbm_limited_power) {
 		gpufreq_pr_debug("@%s: limited_power(%d mW) not changed, skip it\n",
 				__func__, limited_power);
